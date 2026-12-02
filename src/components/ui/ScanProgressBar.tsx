@@ -12,7 +12,7 @@ export default function ScanProgressBar({ label, value, visible = true }: ScanPr
   const now = Math.round(Math.min(100, Math.max(0, value)))
   return (
     <div className="mb-4 font-ds-sans">
-      <p className="mb-1.5 font-ds-mono text-ds-meta uppercase tracking-wide text-ds-muted">{label}</p>
+      <p className="mb-1.5 font-ds-sans text-ds-body text-ds-muted">{label}</p>
       <div
         className="h-2.5 overflow-hidden rounded-ds-sm border border-ds-line bg-ds-surface-soft"
         role="progressbar"
