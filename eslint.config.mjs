@@ -12,6 +12,19 @@ const eslintConfig = defineConfig([
       "react-hooks/error-boundaries": "off",
     },
   },
+  {
+    files: ["src/components/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            'Literal[value=/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
+          message: "Use design tokens (ds-* / Tailwind) instead of raw hex colors in components.",
+        },
+      ],
+    },
+  },
   globalIgnores([
     "node_modules/**",
     ".next/**",

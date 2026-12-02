@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Isolated shell: Geist + ds tokens only (no SiteHeader / VHS chrome). */
+/** Isolated shell: Geist + ds tokens only (no SiteHeader). */
 export default function StyleguideLayout({
   children,
 }: {

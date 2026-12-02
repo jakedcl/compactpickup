@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import TruckDetail from '@/components/truck/TruckDetail'
 import type { RelatedCatalogEntry } from '@/components/truck/types'
-import PageHeader from '@/components/ui/PageHeader'
+import { CatalogPageHeader, CatalogPageShell } from '@/components/catalog/CatalogPageShell'
 import { getCatalog } from '@/lib/getCatalog'
 import { getTruckBySlug, getTruckParams } from '@/lib/getContent'
 import { displayModelTitle } from '@/lib/makes'
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const truck = await getTruckBySlug(model)
     if (!truck) {
       return {
-        title: 'This tape is blank · Compact Pickup',
+        title: 'Truck not found · Compact Pickup',
         description: 'That page is not in the catalog.',
       }
     }
@@ -54,23 +54,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-function signalLost() {
+function truckLoadError() {
   return (
-    <main className="font-ds-sans text-ds-ink">
-      <div className="mx-auto w-full max-w-[77.5rem] px-4 py-12 md:px-8">
-        <PageHeader kicker="Signal lost" title="Could not load this truck" />
-        <Link
-          href="/"
-          className={dsCn(
-            'mt-4 inline-flex min-h-11 items-center rounded-ds-md border border-ds-line bg-ds-surface px-4 text-ds-body font-medium text-ds-ink hover:bg-ds-surface-soft',
-            dsFocusRing,
-            dsTouchMin,
-          )}
-        >
-          Home
-        </Link>
-      </div>
-    </main>
+    <CatalogPageShell narrow>
+      <CatalogPageHeader kicker="Error" title="Could not load this truck" />
+      <Link
+        href="/"
+        className={dsCn(
+          'inline-flex min-h-11 items-center rounded-ds-md border border-ds-line bg-ds-surface px-4 text-ds-body font-medium text-ds-ink hover:bg-ds-surface-soft',
+          dsFocusRing,
+          dsTouchMin,
+        )}
+      >
+        Home
+      </Link>
+    </CatalogPageShell>
   )
 }
 
@@ -108,7 +106,7 @@ export default async function TruckModelPage({ params }: Props) {
   try {
     truck = await getTruckBySlug(model)
   } catch {
-    return signalLost()
+    return truckLoadError()
   }
   if (!truck) notFound()
 

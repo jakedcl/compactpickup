@@ -1,7 +1,4 @@
-/**
- * Design-system tokens (Marketplace). Prefixed ds-* / --color-ds-* so legacy
- * globals.css variables (--osd, --ink, …) are untouched until phase 7 cleanup.
- */
+/** Design-system tokens (Marketplace catalog UI). Prefixed ds-* / --color-ds-*. */
 @theme {
   /* Color */
   --color-ds-surface: #ffffff;

@@ -4,7 +4,7 @@ import { dsCn } from "@/components/ui/ds-cn";
 import { dsFocusRing } from "@/components/ui/ds-focus";
 
 /** Shared copy for catalog 404s (server-rendered). */
-export default function TapeBlank() {
+export default function CatalogNotFound() {
   return (
     <CatalogPageShell narrow>
       <CatalogPageHeader

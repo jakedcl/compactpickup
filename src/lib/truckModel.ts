@@ -7,7 +7,6 @@ export interface TruckModel extends TruckSpecData {
   slug: { current: string }
   yearRange?: string
   content?: PortableTextBlock[]
-  model3d?: { asset: { _ref: string } }
   manufacturer: {
     name: string
     slug: { current: string }
