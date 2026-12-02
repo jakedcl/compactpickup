@@ -8,6 +8,7 @@ import DemoStage, { type DemoStagePhase } from '@/components/scan/DemoStage'
 import ScanModeTabs, { type ScanMode } from '@/components/scan/ScanModeTabs'
 import ScanSavePhotoButton from '@/components/scan/ScanSavePhotoButton'
 import { useScanSession } from '@/components/scan/ScanSessionProvider'
+import { Badge, Button, Card, Panel } from '@/components/ui/ds-index'
 import VhsProgressBar from '@/components/ui/VhsProgressBar'
 import {
   ClipError,
@@ -567,14 +568,14 @@ export default function Scanner({
   }
 
   return (
-    <div className={`scan-shell${idle ? ' is-idle' : ' has-photo'}`}>
+    <div className={`scan-shell font-ds-sans${idle ? ' is-idle' : ' has-photo'}`}>
       {dragging ? (
         <div className="scan-drop-overlay" aria-hidden="true">
           <p>Drop photo</p>
         </div>
       ) : null}
 
-      <div className="home-reel scan-panel">
+      <Panel variant="outline" className="scan-panel !gap-3">
       {idle && DEMO_SAMPLES.length > 0 ? (
         <ScanModeTabs mode={mode} onChange={changeMode} disabled={busy} />
       ) : null}
@@ -594,28 +595,18 @@ export default function Scanner({
           </div>
           {device === 'mobile' ? (
             <div className="scan-actions">
-              <button
-                type="button"
-                className="btn btn-accent"
-                disabled={busy}
-                onClick={() => cameraInputRef.current?.click()}
-              >
+              <Button type="button" variant="primary" fullWidth disabled={busy} onClick={() => cameraInputRef.current?.click()}>
                 Take photo
-              </button>
-              <button type="button" className="btn" disabled={busy} onClick={() => libraryInputRef.current?.click()}>
+              </Button>
+              <Button type="button" variant="secondary" fullWidth disabled={busy} onClick={() => libraryInputRef.current?.click()}>
                 Choose photo
-              </button>
+              </Button>
             </div>
           ) : device === 'desktop' ? (
             <div className="scan-actions is-single">
-              <button
-                type="button"
-                className="btn btn-accent"
-                disabled={busy}
-                onClick={() => chooseInputRef.current?.click()}
-              >
+              <Button type="button" variant="primary" fullWidth disabled={busy} onClick={() => chooseInputRef.current?.click()}>
                 Choose photo
-              </button>
+              </Button>
             </div>
           ) : null}
           <p className="scan-idle-intro">{SCAN_IDLE_INTRO_COPY}</p>
@@ -642,9 +633,9 @@ export default function Scanner({
           ) : null}
           {phase === 'error' && file && cropPhase === 'ready' ? (
             <div className="scan-inline-actions">
-              <button type="button" className="btn" onClick={() => void scanPhoto()} disabled={busy}>
+              <Button type="button" variant="secondary" onClick={() => void scanPhoto()} disabled={busy}>
                 Try again
-              </button>
+              </Button>
             </div>
           ) : null}
         </>
@@ -691,21 +682,23 @@ export default function Scanner({
               {visibleMatches.map((match, index) => (
                 <li key={match.id}>
                   <button type="button" className="scan-guess" onClick={() => pickGuess(match, index)}>
-                    <span className="card scan-hit scan-guess-card">
-                      <span className="card-copy">
-                        <span className="card-label">
-                          {index === 0 ? (result.state === 'match' ? 'Closest' : 'Closest guess') : 'Next closest'}
-                        </span>
-                        <span className="scan-guess-title">{scanGuessCardTitle(match.maker, match.title)}</span>
-                        {match.years ? <span className="scan-guess-years">{match.years}</span> : null}
-                        <span className="scan-guess-match-row">
-                          <span className="meta">Match {displayPercents[index]}%</span>
-                          <span className="scan-guess-more" aria-hidden="true">
-                            See more
-                          </span>
+                    <Card padding="md" elevation="card" className="scan-guess-card w-full text-left">
+                      <Badge tone={index === 0 ? 'accent' : 'neutral'} className="mb-2">
+                        {index === 0 ? (result.state === 'match' ? 'Closest' : 'Closest guess') : 'Next closest'}
+                      </Badge>
+                      <span className="scan-guess-title block text-ds-body font-semibold text-ds-ink">
+                        {scanGuessCardTitle(match.maker, match.title)}
+                      </span>
+                      {match.years ? (
+                        <span className="scan-guess-years mt-1 block text-ds-body text-ds-muted">{match.years}</span>
+                      ) : null}
+                      <span className="scan-guess-match-row mt-2 flex items-baseline justify-between gap-2 text-ds-meta text-ds-muted">
+                        <span>Match {displayPercents[index]}%</span>
+                        <span className="scan-guess-more shrink-0" aria-hidden="true">
+                          See more
                         </span>
                       </span>
-                    </span>
+                    </Card>
                   </button>
                 </li>
               ))}
@@ -728,19 +721,19 @@ export default function Scanner({
           ) : null}
           {canFeedback ? (
             <div className="scan-choice">
-              <button type="button" className="btn" onClick={() => setPageStep('correction')}>
+              <Button type="button" variant="secondary" fullWidth onClick={() => setPageStep('correction')}>
                 Wrong
-              </button>
-              <button type="button" className="btn" onClick={onNotSure}>
+              </Button>
+              <Button type="button" variant="secondary" fullWidth onClick={onNotSure}>
                 Not sure
-              </button>
+              </Button>
             </div>
           ) : null}
           <div className="scan-results-footer">
             {offerSave && file ? <ScanSavePhotoButton file={file} disabled={busy} /> : null}
-            <button type="button" className="btn btn-accent" onClick={onScanAnother}>
+            <Button type="button" variant="primary" fullWidth onClick={onScanAnother}>
               Scan another
-            </button>
+            </Button>
           </div>
         </section>
       ) : null}
@@ -765,18 +758,18 @@ export default function Scanner({
             />
           )}
           <div className="scan-choice">
-            <button type="button" className="btn" onClick={onNotSure}>
+            <Button type="button" variant="secondary" fullWidth onClick={onNotSure}>
               Not sure
-            </button>
+            </Button>
           </div>
           <div className="scan-results-footer">
-            <button type="button" className="btn btn-accent" onClick={onScanAnother}>
+            <Button type="button" variant="primary" fullWidth onClick={onScanAnother}>
               Scan another
-            </button>
+            </Button>
           </div>
         </section>
       ) : null}
-      </div>
+      </Panel>
     </div>
   )
 }
