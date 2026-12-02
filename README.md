@@ -1,6 +1,6 @@
 # Compact Pickup
 
-A catalog of compact and mid-size pickup trucks sold in the U.S., styled like an old VHS recording. It started as a React class project and grew into a full Next.js app with a CMS.
+A catalog of compact and mid-size pickup trucks sold in the U.S. It started as a React class project and grew into a full Next.js app with a CMS. The site is being rebuilt around a Marketplace design system (tokens in `src/styles/tokens.css`, UI primitives in `src/components/ui/`); production pages may still show the legacy VHS look until each route is migrated. Preview components at `/styleguide` (noindex, not in the sitemap).
 
 Live at [compactpickup.com](https://compactpickup.com).
 
