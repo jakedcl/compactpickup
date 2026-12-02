@@ -4,7 +4,6 @@ Catalog of compact and mid-size pickup trucks sold in the U.S., styled like an o
 
 ## Stack
 - Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4.
-- 3D model viewer: three 0.186, @react-three/fiber 9, drei 10.
 - Sanity CMS: public read without a token. Set `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` for the app; `SANITY_STUDIO_PROJECT_ID` and `SANITY_STUDIO_DATASET` for Studio/CLI (usually the same values). Client and queries are in `src/lib/sanity.ts`.
 - Studio config and schemas live in `sanity/`; the editor is embedded at `/studio` via `next-sanity`.
 - Scanner (`/scan`) + binder (`/binder`): Neon Postgres with pgvector (`pg` + `db/migrations`), private Cloudflare R2, Resend one-time codes, and transformers.js models in the browser (D-FINE crop + SigLIP2 fingerprint). Catalog pages do not read Neon or R2. **Read [docs/scanner.md](docs/scanner.md) before touching the scanner, binder fingerprints or `src/lib/clip/`.**
@@ -15,7 +14,7 @@ Catalog of compact and mid-size pickup trucks sold in the U.S., styled like an o
 - `src/app/` home (manufacturer menu + carousel + VHS clock), `[manufacturer]/`, `[manufacturer]/[model]/`, `timeline/`, `browse/`, `game/`, `scan/`, `api/catalog/`, `api/scan/` (+ `scan/submit`).
 - `src/app/binder/` private review dashboard (sign-in, approve, upload, coverage). Not in the public nav. `/admin` still redirects to `/studio`.
 - `src/app/api/auth/` one-time code. `src/app/api/admin/` review routes for the signed-in admin.
-- `src/components/` ImageCarousel, 3D truck viewer, `ui/`. `src/lib/`. `src/lib/binder/` db, R2, WebP, session. `src/lib/clip/` shared browser crop + fingerprint (`browser.ts`, `pipeline.ts` = EMBED_PIPELINE and crop constants). `src/lib/binder/scan.ts` matching, thresholds, rate limits. `src/lib/scan/probe.ts` optional probe scorer.
+- `src/components/` UI, home slideshow, game, scanner chrome, `ui/`. `src/lib/`. `src/lib/binder/` db, R2, WebP, session. `src/lib/clip/` shared browser crop + fingerprint (`browser.ts`, `pipeline.ts` = EMBED_PIPELINE and crop constants). `src/lib/binder/scan.ts` matching, thresholds, rate limits. `src/lib/scan/probe.ts` optional probe scorer.
 - `sanity/schemaTypes/` manufacturer, truckModel, truckSpecFields.
 - `db/migrations/` (001–007), `data/truck-faces.json`, `scripts/` (migrate, import:sanity, import:folder, import:ai-reviews, seed:faces, fix:makes; `scanner-eval/` for the accuracy eval).
 - `docs/scanner.md` (scanner architecture, data, costs, eval, how to change the model), `docs/home.webp` and `docs/scan.webp` (README screenshots).
