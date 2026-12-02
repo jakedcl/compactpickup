@@ -8,13 +8,13 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-ds-ink text-ds-surface border border-transparent hover:bg-ds-muted disabled:opacity-50",
+    "bg-ds-ink !text-ds-surface border border-transparent hover:bg-ds-muted disabled:opacity-50",
   secondary:
-    "bg-ds-surface text-ds-ink border border-ds-line hover:bg-ds-surface-soft disabled:opacity-50",
+    "bg-ds-surface !text-ds-ink border border-ds-line hover:bg-ds-surface-soft disabled:opacity-50",
   ghost:
-    "bg-transparent text-ds-ink border border-transparent hover:bg-ds-surface-soft disabled:opacity-50",
+    "bg-transparent !text-ds-ink border border-transparent hover:bg-ds-surface-soft disabled:opacity-50",
   danger:
-    "bg-ds-danger text-ds-on-accent border border-transparent hover:opacity-90 disabled:opacity-50",
+    "bg-ds-danger !text-ds-on-accent border border-transparent hover:opacity-90 disabled:opacity-50",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -29,6 +29,28 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   fullWidth?: boolean;
   children: ReactNode;
 };
+
+export function buttonClassName({
+  variant = "primary",
+  size = "md",
+  fullWidth = false,
+  className,
+}: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  fullWidth?: boolean;
+  className?: string;
+}) {
+  return dsCn(
+    "inline-flex items-center justify-center font-ds-sans font-medium",
+    dsFocusRing,
+    dsMotionSafe,
+    variantClasses[variant],
+    sizeClasses[size],
+    fullWidth && "w-full",
+    className,
+  );
+}
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
@@ -46,15 +68,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       type={type}
-      className={dsCn(
-        "inline-flex items-center justify-center font-ds-sans font-medium",
-        dsFocusRing,
-        dsMotionSafe,
-        variantClasses[variant],
-        sizeClasses[size],
-        fullWidth && "w-full",
-        className,
-      )}
+      className={buttonClassName({ variant, size, fullWidth, className })}
       {...rest}
     >
       {children}

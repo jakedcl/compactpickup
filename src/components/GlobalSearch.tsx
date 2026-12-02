@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { CatalogSearchSuggestOptions, SearchGlyph } from "@/components/CatalogSearchSuggest";
+import { SearchScanLink } from "@/components/SearchScanLink";
 import { Button, Dialog, SearchBox } from "@/components/ui/ds-index";
 import {
   EMPTY_FILTERS,
@@ -190,6 +191,7 @@ export default function GlobalSearch() {
               suggestionsOpen={showList}
               activeDescendant={activeId}
               className="[&_input]:min-h-11 [&_input]:pl-10 [&_ul]:max-h-64"
+              trailing={<SearchScanLink />}
               onValueChange={setQ}
               onFocus={(event) => scrollMobileFindFieldToTop(event.currentTarget)}
               onKeyDown={onInputKey}

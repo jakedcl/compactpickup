@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import SanityImage from '@/components/SanityImage'
 import { CatalogTruckCard } from '@/components/catalog/CatalogTruckCard'
 import { CatalogSearchSuggestOptions, SearchGlyph, suggestionPressing } from '@/components/CatalogSearchSuggest'
+import { SearchScanLink } from '@/components/SearchScanLink'
 import type { HomeManufacturer } from '@/lib/getContent'
 import {
   Badge,
@@ -14,6 +15,7 @@ import {
   Panel,
   SearchBox,
   Skeleton,
+  buttonClassName,
 } from '@/components/ui/ds-index'
 import {
   EMPTY_FILTERS,
@@ -217,7 +219,15 @@ export default function HomeScreen({
   const brandStatus = retrying ? 'loading' : makerStatus
   const fieldStatus = retrying ? 'loading' : catalogStatus
   const photoStatus = slideshowStatus
-  const shelfMakers = manufacturers.filter((m) => m.slug?.current)
+  const shelfMakers = useMemo(
+    () =>
+      manufacturers.filter((m) => {
+        const slug = m.slug?.current
+        if (!slug) return false
+        return (makerCounts.get(slug) ?? 0) > 0
+      }),
+    [makerCounts, manufacturers],
+  )
 
   return (
     <main className="font-ds-sans text-ds-ink">
@@ -277,6 +287,7 @@ export default function HomeScreen({
                   suggestionsOpen={showSuggest && fieldStatus === 'ready'}
                   activeDescendant={activeId}
                   className="[&_input]:min-h-11 [&_input]:border-0 [&_input]:pl-10 [&_input]:shadow-none [&_ul]:left-0 [&_ul]:right-0"
+                  trailing={<SearchScanLink />}
                   onValueChange={setQ}
                   onSuggestionsOpenChange={setSuggestOpen}
                   onFocus={(event) => {
@@ -396,43 +407,56 @@ export default function HomeScreen({
               </Button>
             </Panel>
           ) : brandStatus === 'loading' ? (
-            <div className="grid grid-cols-3 gap-2 md:grid-cols-5">
-              {Array.from({ length: 10 }, (_, index) => (
-                <Skeleton key={index} className="h-[84px] rounded-ds-md" />
+            <div className="flex gap-2 overflow-hidden">
+              {Array.from({ length: 8 }, (_, index) => (
+                <Skeleton key={index} className="h-[76px] w-[88px] shrink-0 rounded-ds-md md:h-[72px] md:min-w-0 md:flex-1" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-2.5 md:grid-cols-5" id="makers">
-              {shelfMakers.map((manufacturer) => {
-                const slug = manufacturer.slug?.current
-                if (!slug) return null
-                const count = makerCounts.get(slug) ?? 0
-                const hasLogo = Boolean(manufacturer.logo?.asset?._ref)
-                return (
-                  <Link
-                    key={manufacturer._id}
-                    href={`/${slug}`}
-                    className="flex min-h-[84px] flex-col items-center justify-center gap-1 rounded-ds-md border border-ds-line bg-ds-surface px-2 py-3 text-center shadow-ds-card hover:border-ds-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent"
-                  >
-                    {hasLogo ? (
-                      <SanityImage
-                        image={manufacturer.logo!}
-                        alt=""
-                        sizes="80px"
-                        width={120}
-                        height={48}
-                        eager
-                        className="h-[30px] w-auto max-w-[72px] object-contain opacity-90"
-                      />
-                    ) : (
-                      <span className="text-ds-body font-semibold">{manufacturer.name}</span>
-                    )}
-                    <span className="text-ds-meta text-ds-muted">
-                      {count} truck{count === 1 ? '' : 's'}
-                    </span>
-                  </Link>
-                )
-              })}
+            <div className="relative -mx-4 md:mx-0">
+              <div
+                id="makers"
+                className="flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 pb-0.5 [scrollbar-width:none] md:gap-1.5 md:overflow-x-visible md:snap-none md:px-0 [&::-webkit-scrollbar]:hidden"
+              >
+                {shelfMakers.map((manufacturer) => {
+                  const slug = manufacturer.slug?.current
+                  if (!slug) return null
+                  const count = makerCounts.get(slug) ?? 0
+                  const hasLogo = Boolean(manufacturer.logo?.asset?._ref)
+                  return (
+                    <Link
+                      key={manufacturer._id}
+                      href={`/${slug}`}
+                      className="flex w-[88px] shrink-0 snap-start flex-col items-center justify-center gap-0.5 rounded-ds-md border border-ds-line bg-ds-surface px-1.5 py-2.5 text-center shadow-ds-card hover:border-ds-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent md:min-w-0 md:flex-1 md:max-w-[7.5rem] md:px-2 md:py-2.5"
+                    >
+                      {hasLogo ? (
+                        <SanityImage
+                          image={manufacturer.logo!}
+                          alt=""
+                          sizes="80px"
+                          width={120}
+                          height={48}
+                          eager
+                          className="h-[26px] w-auto max-w-[64px] object-contain opacity-90 md:h-[28px] md:max-w-[68px]"
+                        />
+                      ) : (
+                        <span className="line-clamp-2 text-ds-chip font-semibold leading-tight">{manufacturer.name}</span>
+                      )}
+                      <span className="text-ds-meta text-ds-muted">
+                        {count} truck{count === 1 ? '' : 's'}
+                      </span>
+                    </Link>
+                  )
+                })}
+              </div>
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-ds-surface to-transparent md:hidden"
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-ds-surface to-transparent md:hidden"
+              />
             </div>
           )}
         </section>
@@ -444,10 +468,8 @@ export default function HomeScreen({
               Take a photo and the scanner suggests the closest match in the catalog.
             </p>
           </div>
-          <Link href="/scan" className="shrink-0">
-            <Button variant="primary" type="button">
-              Scan a truck
-            </Button>
+          <Link href="/scan" className={buttonClassName({ variant: 'primary', className: 'shrink-0 no-underline' })}>
+            Scan a truck
           </Link>
         </Panel>
       </div>

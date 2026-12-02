@@ -64,13 +64,6 @@ export function CatalogTruckCard({
               ) : null}
             </ul>
           ) : null}
-          {truck.engines.length > 0 ? (
-            <p className="hidden border-t border-ds-line pt-2.5 font-ds-mono text-ds-meta text-ds-muted md:flex md:justify-between">
-              <span>
-                {truck.engines.length} engine{truck.engines.length === 1 ? '' : 's'}
-              </span>
-            </p>
-          ) : null}
         </div>
       </Card>
     </Link>

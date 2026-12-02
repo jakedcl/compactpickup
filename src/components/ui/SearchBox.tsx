@@ -20,6 +20,8 @@ export type SearchBoxProps = Omit<
   activeDescendant?: string;
   inputRef?: Ref<HTMLInputElement>;
   inputDataAttrs?: Record<string, string>;
+  /** Trailing control inside the field (e.g. scan camera link). */
+  trailing?: ReactNode;
 };
 
 export function SearchBox({
@@ -36,6 +38,7 @@ export function SearchBox({
   activeDescendant,
   inputRef,
   inputDataAttrs,
+  trailing,
   value,
   defaultValue,
   ...inputProps
@@ -57,6 +60,7 @@ export function SearchBox({
       <label htmlFor={inputId} className="sr-only">
         {label}
       </label>
+      <div className="relative">
       <input
         {...inputProps}
         {...inputDataAttrs}
@@ -72,6 +76,7 @@ export function SearchBox({
         defaultValue={defaultValue}
         className={dsCn(
           "min-h-11 w-full rounded-ds-md border border-ds-line bg-ds-surface px-3 font-ds-sans text-ds-body text-ds-ink placeholder:text-ds-muted",
+          trailing ? "pr-11" : null,
           dsFocusRing,
           dsMotionSafe,
         )}
@@ -93,6 +98,12 @@ export function SearchBox({
           }, 120);
         }}
       />
+      {trailing ? (
+        <div className="pointer-events-none absolute inset-y-0 right-1 flex items-center [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+          {trailing}
+        </div>
+      ) : null}
+      </div>
       {open && suggestions ? (
         <ul
           id={listId}

@@ -30,10 +30,28 @@ a {
   color: inherit;
 }
 
-button,
 input {
   font: inherit;
   color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+summary,
+label[for],
+a[href] {
+  cursor: pointer;
+}
+
+button:disabled,
+[role="button"][aria-disabled="true"],
+[disabled],
+[aria-disabled="true"] {
+  cursor: not-allowed;
 }
 
 :focus {
