@@ -191,7 +191,7 @@ export default function HomeScreen({
         ) : brandStatus === 'loading' ? (
           <p className="home-logos-fallback">Loading brands</p>
         ) : logos.length > 0 ? (
-          <div className="home-logos">
+          <div className="home-logos" id="makers">
             {logos.map((manufacturer) => (
               <Link
                 key={manufacturer._id}
