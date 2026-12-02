@@ -26,6 +26,7 @@ Catalog of compact and mid-size pickup trucks sold in the U.S., styled like an o
 - Binder writes are dry-run unless `BINDER_CONFIRM=1`. Use `DATABASE_URL_UNPOOLED` for `npm run db:migrate`, `npm run import:sanity`, `npm run import:folder -- ./folder`, `npm run import:ai-reviews -- ./results.json`, and `npm run seed:faces`. `npm run fix:makes` writes to Sanity only with `BINDER_CONFIRM=1` and `SANITY_API_TOKEN`. The app uses pooled `DATABASE_URL`. Env names are in `.env.example`. Sanity project/dataset vars are required for build and typecheck; other clients stay lazy so binder/scanner checks still pass when Neon and R2 are unset.
 
 ## Gotchas
+- Git commits should not include `Co-authored-by` or other AI tool attribution trailers.
 - Run Studio through the root `studio:*` scripts (`--dir ./sanity`).
 - Public env vars (`NEXT_PUBLIC_*`, and `SANITY_STUDIO_*` used by the embedded Studio) must be referenced literally as `process.env.VAR_NAME` so Next.js and the Studio Vite build can inline them into the browser bundle. Dynamic access like `process.env[name]` is stripped on the client.
 - Sanity images must stay under `cdn.sanity.io/images/**` (`next.config.ts` remotePatterns), with custom `deviceSizes` and `imageSizes`.
