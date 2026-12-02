@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as Reac
 import { CatalogTruckCard } from '@/components/catalog/CatalogTruckCard'
 import { BrowseFilterDropdown } from '@/components/browse/BrowseFilterDropdown'
 import { CatalogSearchSuggestOptions, SearchGlyph, suggestionPressing } from '@/components/CatalogSearchSuggest'
+import { SearchScanLink } from '@/components/SearchScanLink'
 import {
   BottomSheet,
   Button,
@@ -235,6 +236,7 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
               suggestionsOpen={showSuggest}
               activeDescendant={activeId}
               className="[&_input]:min-h-11 [&_input]:pl-10 [&_ul]:left-0 [&_ul]:right-0"
+              trailing={<SearchScanLink />}
               onValueChange={setQ}
               onSuggestionsOpenChange={setSuggestOpen}
               onFocus={(event) => {

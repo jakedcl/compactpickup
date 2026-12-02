@@ -7,10 +7,10 @@ export type IconButtonVariant = "default" | "ghost" | "accent";
 
 const variantClasses: Record<IconButtonVariant, string> = {
   default:
-    "bg-ds-surface text-ds-ink border border-ds-line hover:bg-ds-surface-soft",
-  ghost: "bg-transparent text-ds-ink border border-transparent hover:bg-ds-surface-soft",
+    "bg-ds-surface !text-ds-ink border border-ds-line hover:bg-ds-surface-soft",
+  ghost: "bg-transparent !text-ds-ink border border-transparent hover:bg-ds-surface-soft",
   accent:
-    "bg-ds-accent text-ds-on-accent border border-transparent hover:opacity-90",
+    "bg-ds-accent !text-ds-on-accent border border-transparent hover:opacity-90",
 };
 
 export type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {

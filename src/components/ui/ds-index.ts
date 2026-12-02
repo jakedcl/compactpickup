@@ -1,7 +1,13 @@
 /** Design-system primitives (Marketplace catalog UI). */
 export { Badge, type BadgeProps, type BadgeTone } from "./Badge";
 export { BottomSheet, type BottomSheetProps } from "./BottomSheet";
-export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";
+export {
+  Button,
+  buttonClassName,
+  type ButtonProps,
+  type ButtonSize,
+  type ButtonVariant,
+} from "./Button";
 export { Card, type CardElevation, type CardPadding, type CardProps } from "./Card";
 export { Chip, type ChipProps, type ChipVariant } from "./Chip";
 export { Dialog, type DialogProps } from "./Dialog";
