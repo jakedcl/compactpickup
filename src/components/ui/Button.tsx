@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { dsCn } from "./ds-cn";
 import { dsFocusRing, dsMotionSafe, dsTouchMin } from "./ds-focus";
 
@@ -30,17 +30,21 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
 };
 
-export function Button({
-  variant = "primary",
-  size = "md",
-  fullWidth = false,
-  className,
-  type = "button",
-  children,
-  ...rest
-}: ButtonProps) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    variant = "primary",
+    size = "md",
+    fullWidth = false,
+    className,
+    type = "button",
+    children,
+    ...rest
+  },
+  ref,
+) {
   return (
     <button
+      ref={ref}
       type={type}
       className={dsCn(
         "inline-flex items-center justify-center font-ds-sans font-medium",
@@ -56,4 +60,4 @@ export function Button({
       {children}
     </button>
   );
-}
+});
