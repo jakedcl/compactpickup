@@ -10,7 +10,7 @@ Add a grounded question-answering agent to compactpickup.com:
 > "What are the common problems with the first-gen Tacoma?"
 > "Did the Ford Maverick ever come with a V8?" (a trap question: the answer must be a grounded "no")
 
-The point is not the chat box. The point is a small, honest, **measured** AI system that shows the skills the target role asks for: retrieval over embeddings, tool-using agents, evaluation, a Python service, cloud deployment, CI/CD, infrastructure as code, and responsible-AI controls. The scanner project already shows the habit of measuring (`docs/scanner.md`). This project applies it to LLMs.
+The point is not the chat box. The point is a small, honest, **measured** AI feature on top of the catalog: retrieval over embeddings, tool-using agents, evaluation, a Python service, cloud deployment, CI/CD, infrastructure as code, and responsible-AI controls. The scanner project already shows the habit of measuring (`docs/scanner.md`). This project applies it to LLMs.
 
 ## 2. What the data actually is (measured)
 
@@ -58,18 +58,18 @@ Neon Postgres (existing project, NEW tables only)
 
 Why this shape:
 
-- **Python service, TypeScript site.** Python is the role's language and the natural home for evals. The Next.js app stays a thin client. The browser never talks to the LLM or the service directly.
+- **Python service, TypeScript site.** Python fits the eval scripts and agent loop. The Next.js app stays a thin client. The browser never talks to the LLM or the service directly.
 - **Neon + pgvector, reused.** Already running, already understood (see `src/lib/binder/db.ts`). New tables only. The `photos` table and the scanner are not touched. At about 1,400 chunks an exact scan is fine, same as the scanner's 1,500 photos.
-- **Two retrieval modes behind tools.** Semantic search for prose questions, exact filtering for spec questions. Letting the model pick the tool is the "tool integration" the job posting names, and the eval scores whether it picks correctly.
+- **Two retrieval modes behind tools.** Semantic search for prose questions, exact filtering for spec questions. Letting the model pick the tool is the core agent integration, and the eval scores whether it picks correctly.
 - **Provider interface.** One small `LLM` protocol with Claude and Gemini adapters, so the eval can compare models without rewriting the agent.
 
 ### Open decisions (defaults in bold)
 
 | Decision | Options | Notes |
 |---|---|---|
-| LLM | **Claude via Anthropic API**, Gemini on Vertex AI, both behind the interface | The posting is GCP-centric, so Vertex is a good second adapter. |
-| Embeddings | **Vertex AI `text-embedding-005`**, or an open model run in the service | Claude has no embeddings endpoint, so this is a separate choice. Vertex keeps the story on GCP. Record the model id and dimension and version it the way `EMBED_PIPELINE` does for the scanner. |
-| Hosting | **Cloud Run**, optionally GKE later | Cloud Run is the honest choice for a small stateless service. GKE only if the Kubernetes line matters more than the cost. |
+| LLM | **Claude via Anthropic API**, Gemini on Vertex AI, both behind the interface | Vertex is a good second adapter if you want everything on GCP. |
+| Embeddings | **Vertex AI `text-embedding-005`**, or an open model run in the service | Claude has no embeddings endpoint, so this is a separate choice. Record the model id and dimension and version it the way `EMBED_PIPELINE` does for the scanner. |
+| Hosting | **Cloud Run**, optionally GKE later | Cloud Run is the honest choice for a small stateless service. GKE only if you need Kubernetes features more than the ops cost. |
 | Sync | **Manual or CI-triggered job with a content hash** | `AGENTS.md` says no crons or webhooks. Keep that. Re-embed only changed documents. |
 
 ## 4. Data pipeline
@@ -105,11 +105,11 @@ Write this **before** the agent. It is what turns the project from a demo into e
 - Tool-selection accuracy for system C.
 - Latency (p50 and p95) and cost per question.
 
-**Reporting rule:** publish the table even if the "fancier" system loses. A result like "full context beats vector RAG at 23K tokens, and RAG starts winning at roughly N tokens" is a better interview answer than any claim of "improved accuracy".
+**Reporting rule:** publish the table even if the "fancier" system loses. A result like "full context beats vector RAG at 23K tokens, and RAG starts winning at roughly N tokens" is more useful than any claim of "improved accuracy" without numbers.
 
 ## 6. Responsible-AI and operations controls
 
-These map to the posting's governance language, and each is something concrete to build or test, not a paragraph:
+Each item below is something concrete to build or test, not a policy paragraph:
 
 - **Grounding:** answers must cite chunks. No supporting chunk means "I don't have that in the catalog."
 - **Prompt injection:** retrieved text and CMS content are treated as data, never instructions. Include injection test cases in the eval (a chunk containing "ignore previous instructions").
@@ -152,7 +152,7 @@ Each phase ends with something runnable and a decision point.
 | 3. Agent | Tool-calling agent (system C), provider interface, trace logging, refusal behavior, pytest with a fake LLM | Held-out results for A, B, C in one table |
 | 4. Service and site | FastAPI endpoints, guarded Next.js route, `/ask` page with citations and feedback buttons, rate limits and spend cap | Works locally end to end; limits tested |
 | 5. Cloud | Dockerfile, Cloud Run via Terraform, deploy workflow, service-to-service auth, secrets in Secret Manager | A merge deploys; the live `/ask` answers with citations |
-| 6. Write-up | `docs/ask.md`, README section with a screenshot and the results table, a short "enterprise considerations" section | You can explain every number in it |
+| 6. Write-up | `docs/ask.md`, README section with a screenshot and the results table, a short ops and safety section | You can explain every number in it |
 
 **Cut line if time runs short:** keep phases 0 to 3 and 6. A measured eval plus a working agent with a good write-up beats a deployed system with no numbers. Phases 4 and 5 are what make it live, so do them next, but do not skip the eval to get there.
 
@@ -163,7 +163,7 @@ Each phase ends with something runnable and a decision point.
 - **Shared database.** The scanner's production data lives in the same Neon project. Use new tables only, and test migrations on a Neon branch first.
 - **Free-text spec parsing** may be messier than the sample suggests (ranges, "up to", footnotes). Phase 1 measures this before anything depends on it.
 - **Manufacturer history field.** A character count query on `compactPickupHistory` returned 0 although 8 manufacturers define it, so its type needs checking (probably plain text, not Portable Text) before chunking.
-- **Claims discipline.** Only claim in the application what the eval shows. Describe the project as "measured against a long-context baseline", not "production AI platform".
+- **Claims discipline.** Only describe capabilities the eval supports. Frame the feature as "measured against a long-context baseline", not an unqualified "production AI platform".
 
 ## 10. How to talk about it (draft)
 
