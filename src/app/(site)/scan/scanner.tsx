@@ -47,6 +47,7 @@ import {
   visitorProgressLabel,
   visitorProgressValue,
 } from '@/lib/scan/visitor-session'
+import { displayStoredAllCaps } from '@/lib/scan/copy-display'
 import { DEMO_SAMPLES, type DemoSample } from '@/lib/scan/demo-samples'
 import {
   allowsVisitorFeedback,
@@ -609,7 +610,9 @@ export default function Scanner({
               </Button>
             </div>
           ) : null}
-          <p className="scan-idle-intro">{SCAN_IDLE_INTRO_COPY}</p>
+          <p className="scan-idle-intro scan-small-print font-ds-sans text-ds-body text-ds-muted">
+            {displayStoredAllCaps(SCAN_IDLE_INTRO_COPY)}
+          </p>
         </>
       ) : (
         <>

@@ -3,7 +3,8 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/ds-index'
-import { CONSENT_NOTICE_MS, consentNoticeText } from '@/lib/scan/visitor-session'
+import { displayStoredAllCaps } from '@/lib/scan/copy-display'
+import { CONSENT_NOTICE_MS, consentNoticeText, SCAN_CONSENT_ISLAND_HEADING } from '@/lib/scan/visitor-session'
 import { submitVisitorScanPhoto } from '@/lib/scan/visitor-submit'
 import { useScanSession } from './ScanSessionProvider'
 
@@ -69,8 +70,8 @@ export default function ScanConsentIsland() {
 
   return (
     <div className="scan-consent-island font-ds-sans" role="region" aria-label="Scan consent">
-      <h2 className="scan-consent-island-heading text-ds-chip font-medium uppercase tracking-wide text-ds-accent">
-        CAN WE USE THESE RESULTS TO IMPROVE?
+      <h2 className="scan-consent-island-heading text-ds-h2 font-semibold tracking-tight text-ds-ink">
+        {displayStoredAllCaps(SCAN_CONSENT_ISLAND_HEADING)}
       </h2>
       <div className="scan-consent-island-actions">
         <Button

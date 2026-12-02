@@ -78,9 +78,25 @@
 
 .scan-idle-intro {
   margin: 0.75rem 0 0;
-  font-size: var(--text-ds-meta);
+  font-size: var(--text-ds-body);
   line-height: 1.45;
   color: var(--color-ds-muted);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.scan-small-print {
+  font-size: var(--text-ds-body);
+  line-height: 1.45;
+  color: var(--color-ds-muted);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.scan-consent-island-heading {
+  margin: 0;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .scan-actions {
@@ -308,10 +324,6 @@
   .scan-consent-island.is-compact {
     animation: none;
   }
-}
-
-.scan-consent-island-heading {
-  margin: 0;
 }
 
 .scan-consent-island-actions {
