@@ -1,7 +1,6 @@
 import 'server-only'
 import { cache } from 'react'
 import { unstable_cache } from 'next/cache'
-import type { TruckImageData } from '@/components/ImageCarousel'
 import type { ShelfManufacturer } from '@/components/TapeShelf'
 import type { TimelineTruck } from '@/components/TruckTimelineCard'
 import type { TruckModel } from '@/components/TruckModelView'
@@ -60,17 +59,6 @@ function sortManufacturers(data: ShelfManufacturer[]) {
   })
 }
 
-function flattenImages(trucks: Array<{ images?: Array<GameStill | null> | null }> | null) {
-  const flat: TruckImageData[] = []
-  trucks?.forEach((truck) => {
-    truck.images?.forEach((image) => {
-      if (!image?.truckSlug || !image.manufacturerSlug) return
-      flat.push(image as TruckImageData)
-    })
-  })
-  return flat
-}
-
 const readManufacturers = unstable_cache(
   async () => {
     const rows = await client.fetch(manufacturersQuery)
@@ -95,20 +83,15 @@ const readTruckImageRows = unstable_cache(
   { ...hour, tags: ['home-shelf'] },
 )
 
-async function readHomeImages() {
-  return flattenImages(await readTruckImageRows() as Parameters<typeof flattenImages>[0])
-}
-
 export async function getHomePageData(): Promise<{
   manufacturers: ShelfManufacturer[]
   makerStatus: 'ready' | 'error'
-  images: TruckImageData[]
 }> {
-  const [makers, images] = await Promise.allSettled([readManufacturers(), readHomeImages()])
-  return {
-    manufacturers: makers.status === 'fulfilled' ? makers.value : [],
-    makerStatus: makers.status === 'fulfilled' ? 'ready' : 'error',
-    images: images.status === 'fulfilled' ? images.value : [],
+  try {
+    const makers = await readManufacturers()
+    return { manufacturers: makers, makerStatus: 'ready' }
+  } catch {
+    return { manufacturers: [], makerStatus: 'error' }
   }
 }
 

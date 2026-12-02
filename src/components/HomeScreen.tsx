@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import SanityImage from '@/components/SanityImage'
 import SearchSuggest, { suggestionPressing } from '@/components/SearchSuggest'
@@ -99,7 +99,8 @@ export default function HomeScreen({
   const [retrying, setRetrying] = useState(false)
   const [boot, setBoot] = useState<'unknown' | 'play' | 'menu'>('unknown')
   const [slideIndex, setSlideIndex] = useState(0)
-  const [previewStills, setPreviewStills] = useState<GameStill[] | null>(null)
+  const eligibleStills = useMemo(() => filterEligibleStills(stills), [stills])
+  const [previewStills, setPreviewStills] = useState<GameStill[]>(() => filterEligibleStills(stills))
 
   const retry = useCallback(() => {
     setRetrying(true)
@@ -112,14 +113,13 @@ export default function HomeScreen({
     setRetrying(false)
   }, [manufacturers, makerStatus, stills, stillStatus])
 
-  useLayoutEffect(() => {
-    setPreviewStills(randomShuffle(filterEligibleStills(stills)))
+  useEffect(() => {
+    setPreviewStills(randomShuffle(eligibleStills))
     setSlideIndex(0)
-  }, [stills])
+  }, [eligibleStills])
 
-  const slideshowStills = previewStills ?? []
-  const slideshowStatus =
-    stillStatus === 'ready' && previewStills === null ? 'loading' : retrying ? 'loading' : stillStatus
+  const slideshowStills = previewStills
+  const slideshowStatus = retrying ? 'loading' : stillStatus
 
   useEffect(() => {
     if (slideshowStills.length < 2) return

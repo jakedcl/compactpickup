@@ -56,6 +56,7 @@ export function randomShuffle<T>(items: T[]): T[] {
   return copy
 }
 
+/** One still per truck: the first eligible gallery image in CMS order. */
 export function collectGameStills(trucks: TruckWithImages[] | null | undefined): GameStill[] {
   const seen = new Set<string>()
   const stills: GameStill[] = []

@@ -30,8 +30,6 @@
     "@aws-sdk/s3-request-presigner": "^3.1173.0",
     "@huggingface/transformers": "^4.3.2",
     "@portabletext/react": "^8.0.1",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "@sanity/client": "^8.17.0",
     "@sanity/image-url": "^2.2.0",
     "@sanity/vision": "^6.24.0",
@@ -43,8 +41,7 @@
     "resend": "^6.39.0",
     "sanity": "^6.20.0",
     "server-only": "^0.0.1",
-    "sharp": "^0.35.5",
-    "three": "^0.187.0"
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

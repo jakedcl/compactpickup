@@ -25,21 +25,33 @@ Deep detail, accuracy, and how to change the model: **[docs/scanner.md](docs/sca
 - `/browse` lets you search and filter trucks by year, drivetrain, engine and market.
 - `/game` is "Name that truck": ten stills, four choices each.
 - `/scan` runs the scanner flow above on a visitor photo and returns the closest catalog matches.
-- Model pages include a 3D model viewer built with React Three Fiber.
 - Manufacturers and truck models are stored in Sanity. The studio is embedded at `/studio` (config in `sanity/`, schemas `manufacturer`, `truckModel`, `truckSpecFields`). Pages revalidate hourly, so a Studio edit shows up on the site within an hour. There are no webhooks or crons.
 
 ## Stack
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, Sanity, React Three Fiber and drei, deployed on Vercel. The scanner and binder add Neon Postgres with pgvector, private Cloudflare R2, Resend, and transformers.js (D-FINE + SigLIP2 in the browser).
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, Sanity, deployed on Vercel. The scanner and binder add Neon Postgres with pgvector, private Cloudflare R2, Resend, and transformers.js (D-FINE + SigLIP2 in the browser).
 
 ## Running it locally
 
 ```sh
-npm install
+npm ci
+cp .env.example .env.local
+```
+
+Set these four Sanity variables in `.env.local` (same values as in `.env.example` comments):
+
+- `NEXT_PUBLIC_SANITY_PROJECT_ID`
+- `NEXT_PUBLIC_SANITY_DATASET`
+- `SANITY_STUDIO_PROJECT_ID`
+- `SANITY_STUDIO_DATASET`
+
+Then:
+
+```sh
 npm run dev
 ```
 
-Open http://localhost:3000. The Sanity project id and dataset are set in `src/lib/sanity.ts` and the data is public, so the public site runs without any environment variables.
+Open http://localhost:3000. A production build also needs those four variables (`npm run build`).
 
 The scanner and the binder (the private photo library at `/binder`, not linked in the nav) need the variables in `.env.example`:
 
@@ -83,7 +95,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run test:binder` (binder, scan
 src/app/(site)/       pages (home, [manufacturer], timeline, browse, game, scan)
 src/app/binder/       review dashboard (sign-in, approve, upload, coverage, fingerprints)
 src/app/api/          catalog API, scan + scan/submit, auth, admin review routes
-src/components/       ImageCarousel and the 3D truck viewer
+src/components/       UI, slideshow, game, scanner chrome
 src/lib/sanity.ts     Sanity client and queries
 src/lib/binder/       database, R2, image compress, session, scan matching + rate limits
 src/lib/clip/         shared browser crop + fingerprint (D-FINE + SigLIP2), pipeline id
