@@ -9,7 +9,7 @@ import ScanModeTabs, { type ScanMode } from '@/components/scan/ScanModeTabs'
 import ScanSavePhotoButton from '@/components/scan/ScanSavePhotoButton'
 import { useScanSession } from '@/components/scan/ScanSessionProvider'
 import { Badge, Button, Card, Panel } from '@/components/ui/ds-index'
-import VhsProgressBar from '@/components/ui/VhsProgressBar'
+import ScanProgressBar from '@/components/ui/ScanProgressBar'
 import {
   ClipError,
   EMBED_PIPELINE,
@@ -625,7 +625,7 @@ export default function Scanner({
               )}
             </div>
           )}
-          <VhsProgressBar label={progressLabel} value={progressValue} visible={progressVisible} />
+          <ScanProgressBar label={progressLabel} value={progressValue} visible={progressVisible} />
           {showStatus ? (
             <p className="scan-status" role="status">
               {status}

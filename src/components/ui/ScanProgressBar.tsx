@@ -1,13 +1,13 @@
 import { dsMotionSafe } from './ds-focus'
 
-type VhsProgressBarProps = {
+type ScanProgressBarProps = {
   label: string
   value: number
   visible?: boolean
 }
 
 /** Accessible progress meter for the scan crop and fingerprint steps. */
-export default function VhsProgressBar({ label, value, visible = true }: VhsProgressBarProps) {
+export default function ScanProgressBar({ label, value, visible = true }: ScanProgressBarProps) {
   if (!visible) return null
   const now = Math.round(Math.min(100, Math.max(0, value)))
   return (

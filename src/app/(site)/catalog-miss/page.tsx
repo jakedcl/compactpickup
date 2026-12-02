@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import TapeBlank from '@/components/TapeBlank'
+import CatalogNotFound from '@/components/catalog/CatalogNotFound'
 
 export const metadata: Metadata = {
   title: 'Page not found · Compact Pickup',
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function CatalogMissPage() {
-  return <TapeBlank />
+  return <CatalogNotFound />
 }

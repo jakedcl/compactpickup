@@ -17,7 +17,7 @@ import {
   type GameStill,
 } from '@/lib/gameDeck'
 import { displayModelTitle } from '@/lib/makes'
-import { prefersReducedMotion } from '@/lib/vhsSession'
+import { prefersReducedMotion } from '@/lib/prefersReducedMotion'
 
 const shellClass = 'mx-auto w-full max-w-[860px] px-4 py-6 pb-10 md:py-8'
 

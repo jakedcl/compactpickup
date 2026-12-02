@@ -1,4 +1,4 @@
-/** Design-system primitives (Marketplace). Use these in redesigned routes; legacy pages keep VHS CSS. */
+/** Design-system primitives (Marketplace catalog UI). */
 export { Badge, type BadgeProps, type BadgeTone } from "./Badge";
 export { BottomSheet, type BottomSheetProps } from "./BottomSheet";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";

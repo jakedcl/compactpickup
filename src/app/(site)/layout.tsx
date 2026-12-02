@@ -2,8 +2,6 @@ import GlobalSearch from "@/components/GlobalSearch";
 import SiteScanChrome from "@/components/scan/SiteScanChrome";
 import SiteFooter from "@/components/ui/SiteFooter";
 import SiteHeader from "@/components/ui/SiteHeader";
-import "@/components/home-game.css";
-
 export default function SiteLayout({
   children,
 }: Readonly<{

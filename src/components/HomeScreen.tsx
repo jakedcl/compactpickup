@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import SanityImage from '@/components/SanityImage'
 import { CatalogTruckCard } from '@/components/catalog/CatalogTruckCard'
 import { CatalogSearchSuggestOptions, SearchGlyph, suggestionPressing } from '@/components/CatalogSearchSuggest'
-import type { ShelfManufacturer } from '@/components/TapeShelf'
+import type { HomeManufacturer } from '@/lib/getContent'
 import {
   Badge,
   Button,
@@ -31,7 +31,7 @@ import { HOME_SLIDE_MS } from '@/lib/homeSlideshow'
 import { truckStillAlt } from '@/lib/imageAlt'
 import { modelTitle } from '@/lib/makes'
 import { scrollMobileFindFieldToTop } from '@/lib/find-search-focus'
-import { prefersReducedMotion } from '@/lib/vhsSession'
+import { prefersReducedMotion } from '@/lib/prefersReducedMotion'
 
 function FeaturedSlideshow({
   stills,
@@ -117,7 +117,7 @@ export default function HomeScreen({
   catalogStatus,
   onRetry,
 }: {
-  manufacturers: ShelfManufacturer[]
+  manufacturers: HomeManufacturer[]
   makerStatus: 'ready' | 'error'
   stills: GameStill[]
   stillStatus: 'ready' | 'error'

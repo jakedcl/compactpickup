@@ -22,3 +22,4 @@ Recorded during **Phase 0** safety-net work on branch `redesign`. These numbers 
 - Home and browse carry the most client JS and catalog payload; truck detail is lighter and scores higher today.
 - Sanity CDN images and hourly ISR match production behavior; live CMS edits can shift LCP slightly without a code change.
 - Re-run the same Lighthouse command after major UI changes and compare against this table.
+- Post-redesign numbers (phase 7 cleanup) are in [LIGHTHOUSE-POST.md](./LIGHTHOUSE-POST.md).

@@ -1,6 +1,6 @@
 # Redesign plan
 
-Goal: replace the VHS look with a clean, informational catalog UI built on a real design system (tokens, components with variants). Direction: "Marketplace" (see `ref/d3-*`), with one bold accent borrowed from the "Bold" mockup (`ref/d5-bold-home-*`): large model name over the photo in the featured block on Home only.
+Goal: replace the old VHS-styled UI with a clean, informational catalog UI built on a real design system (tokens, components with variants). Direction: "Marketplace" (see `ref/d3-*`), with one bold accent borrowed from the "Bold" mockup (`ref/d5-bold-home-*`): large model name over the photo in the featured block on Home only. **Phase 7 (cleanup) removes leftover VHS code, legacy global CSS, and the VCR font; ESLint bans raw hex in components.**
 
 Reference mockups in `ref/` are static HTML plus JPG screenshots (mobile 390px and desktop 1440px). They show intent, not code to copy. Fonts: Geist + Geist Mono (already a dependency). Mobile-first.
 
@@ -33,7 +33,7 @@ To avoid class collisions during migration, new styles use the token layer plus 
 4. Browse and Home: sticky filter bar, filter popovers with counts, mobile bottom sheet, result cards; Home search-first hero, featured block, decade entry points, maker grid with logos.
 5. Maker, Timeline, 404, Game: rebuilt with the primitives. The game and home slideshow keep behaviour, new skin.
 6. Scanner and binder: re-skin through tokens only.
-7. Cleanup: delete VHS components, dead code (TapeShelf, vhsClick, tape CSS, VCR font, unused `model3d` query), old CSS; add a lint check that bans raw hex in components; final Lighthouse and screenshot comparison; update docs.
+7. Cleanup (this branch): delete VHS components, dead code (TapeShelf, vhsClick, tape CSS, VCR font, unused `model3d` query), legacy global CSS; rename `VhsProgressBar` → `ScanProgressBar`; add ESLint rule banning raw hex in `src/components`; final Lighthouse vs `BASELINE.md`; update AGENTS.md and README.
 
 ## Done means (each phase)
 `npm run typecheck`, `npm run lint`, `npm run test:binder`, `npm run build` pass; Phase 0 tests pass; new screenshots attached to the PR for the screens touched; PR body describes what changed in plain words.

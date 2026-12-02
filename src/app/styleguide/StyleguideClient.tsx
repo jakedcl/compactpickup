@@ -71,7 +71,7 @@ export default function StyleguideClient() {
           Compact Pickup UI
         </h1>
         <p className="mt-3 max-w-2xl text-ds-body text-ds-muted">
-          Tokens and primitives for the redesign. Public catalog routes still use legacy VHS styles
+          Tokens and primitives for the Marketplace catalog UI.
           until later phases.
         </p>
       </header>
