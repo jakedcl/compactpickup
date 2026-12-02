@@ -1,6 +1,6 @@
 "use client";
 
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { useId, useRef, useState } from "react";
 import { dsCn } from "./ds-cn";
 import { dsFocusRing, dsMotionSafe } from "./ds-focus";
@@ -18,6 +18,8 @@ export type SearchBoxProps = Omit<
   suggestions?: ReactNode;
   listId?: string;
   activeDescendant?: string;
+  inputRef?: Ref<HTMLInputElement>;
+  inputDataAttrs?: Record<string, string>;
 };
 
 export function SearchBox({
@@ -32,6 +34,8 @@ export function SearchBox({
   onBlur,
   listId: listIdProp,
   activeDescendant,
+  inputRef,
+  inputDataAttrs,
   value,
   defaultValue,
   ...inputProps
@@ -55,6 +59,8 @@ export function SearchBox({
       </label>
       <input
         {...inputProps}
+        {...inputDataAttrs}
+        ref={inputRef}
         id={inputId}
         type="search"
         role="combobox"

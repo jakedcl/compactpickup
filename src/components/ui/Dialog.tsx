@@ -13,6 +13,8 @@ export type DialogProps = {
   title: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** When true, omit the default Close footer row. */
+  hideFooter?: boolean;
   className?: string;
 };
 
@@ -22,6 +24,7 @@ export function Dialog({
   title,
   children,
   footer,
+  hideFooter = false,
   className,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -72,7 +75,7 @@ export function Dialog({
           </button>
         </header>
         <div className="overflow-auto px-4 py-3 text-ds-body">{children}</div>
-        {footer !== undefined ? (
+        {hideFooter ? null : footer !== undefined ? (
           <footer className="border-t border-ds-line px-4 py-3">{footer}</footer>
         ) : (
           <footer className="border-t border-ds-line px-4 py-3">
