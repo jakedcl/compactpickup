@@ -44,11 +44,11 @@ export function Table({
           >
             <th
               scope="row"
-              className="w-[40%] py-2.5 pr-4 text-left font-ds-mono text-ds-meta font-medium text-ds-muted"
+              className="w-[40%] py-2.5 pl-3.5 pr-4 text-left font-ds-mono text-ds-meta font-medium text-ds-muted md:pl-4"
             >
               {row.label}
             </th>
-            <td className="py-2.5 text-ds-body">{row.value}</td>
+            <td className="py-2.5 pr-3.5 text-ds-body md:pr-4">{row.value}</td>
           </tr>
         ))}
       </tbody>
