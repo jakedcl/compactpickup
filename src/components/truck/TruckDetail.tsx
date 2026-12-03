@@ -8,8 +8,10 @@ import TruckEnginePanels from '@/components/TruckEnginePanels'
 import RelatedTrucks from '@/components/RelatedTrucks'
 import SourceList from '@/components/SourceList'
 import TruckSpecSheet from '@/components/TruckSpecSheet'
+import { TruckShareButton } from '@/components/truck/TruckShareButton'
 import { dsCn } from '@/components/ui/ds-cn'
 import { dsFocusRing, dsTouchMin } from '@/components/ui/ds-focus'
+import { canonicalUrl } from '@/lib/metadata'
 import type { RelatedCatalogEntry } from '@/components/truck/types'
 import {
   extractContentImages,
@@ -38,6 +40,8 @@ export default function TruckDetail({
   const facts = summaryCardFacts(truckModel, truckModel.yearRange)
   const displayTitle = modelTitle(truckModel.manufacturer?.name, truckModel.title)
   const modelSlug = truckModel.slug.current
+  const shareUrl = canonicalUrl(`/${manufacturerSlug}/${modelSlug}`)
+  const shareTitle = `${displayTitle} · Compact Pickup`
 
   return (
     <main className="font-ds-sans text-ds-ink">
@@ -93,13 +97,14 @@ export default function TruckDetail({
               <Link
                 href="#spec-sheet"
                 className={dsCn(
-                  'inline-flex min-h-11 flex-1 items-center justify-center rounded-ds-md bg-ds-ink px-4 text-ds-body font-medium text-ds-surface hover:bg-ds-muted',
+                  'inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-ds-md bg-ds-ink px-4 text-ds-body font-medium text-ds-surface hover:bg-ds-muted',
                   dsFocusRing,
                   dsTouchMin,
                 )}
               >
                 View specs
               </Link>
+              <TruckShareButton title={shareTitle} url={shareUrl} />
             </div>
           </aside>
         </div>
