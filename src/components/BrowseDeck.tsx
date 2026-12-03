@@ -4,6 +4,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { CatalogTruckCard } from '@/components/catalog/CatalogTruckCard'
 import { BrowseFilterDropdown } from '@/components/browse/BrowseFilterDropdown'
+import { BrowseTruckTable } from '@/components/browse/BrowseTruckTable'
+import { BrowseViewToggle } from '@/components/browse/BrowseViewToggle'
 import { CatalogSearchSuggestOptions, SearchGlyph, suggestionPressing } from '@/components/CatalogSearchSuggest'
 import { SearchScanLink } from '@/components/SearchScanLink'
 import {
@@ -12,6 +14,7 @@ import {
   Chip,
   SearchBox,
 } from '@/components/ui/ds-index'
+import { readBrowseView, withBrowseViewQuery, type BrowseView } from '@/lib/browseView'
 import { scrollMobileFindFieldToTop } from '@/lib/find-search-focus'
 import { countForFilterOption } from '@/lib/filter-counts'
 import {
@@ -77,6 +80,7 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
   const pathname = usePathname()
   const listId = useId()
   const filters = useMemo(() => readFilters(params), [params])
+  const view = useMemo(() => readBrowseView(params), [params])
   const [q, setQ] = useState(filters.q)
   const [sheet, setSheet] = useState(false)
   const [suggestOpen, setSuggestOpen] = useState(false)
@@ -115,7 +119,10 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
     queryTimer.current = window.setTimeout(() => {
       queryTimer.current = null
       const latest = readFilters(new URLSearchParams(window.location.search))
-      router.replace(`${pathname}${filtersToQuery({ ...latest, q })}`, { scroll: false })
+      router.replace(
+        `${pathname}${withBrowseViewQuery(filtersToQuery({ ...latest, q }), readBrowseView(params))}`,
+        { scroll: false },
+      )
     }, 180)
     return () => {
       if (queryTimer.current) {
@@ -125,8 +132,13 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
     }
   }, [q, params, pathname, router])
 
-  function write(next: TruckFilters) {
-    router.replace(`${pathname}${filtersToQuery(next)}`, { scroll: false })
+  function write(next: TruckFilters, layout: BrowseView = view) {
+    router.replace(`${pathname}${withBrowseViewQuery(filtersToQuery(next), layout)}`, { scroll: false })
+  }
+
+  function setBrowseView(nextView: BrowseView) {
+    const latest = readFilters(new URLSearchParams(window.location.search))
+    write({ ...latest, q }, nextView)
   }
 
   function flip(key: keyof Omit<TruckFilters, 'q'>, value: string) {
@@ -140,7 +152,7 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
   function clearAll() {
     skipQuery.current = true
     setQ('')
-    router.replace(pathname, { scroll: false })
+    router.replace(`${pathname}${withBrowseViewQuery('', view)}`, { scroll: false })
   }
 
   function commitQuery(nextQ: string, hold: boolean) {
@@ -151,7 +163,10 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
     const latest = readFilters(new URLSearchParams(window.location.search))
     if (nextQ.trim() === latest.q.trim()) return
     if (hold) skipQuery.current = true
-    router.replace(`${pathname}${filtersToQuery({ ...latest, q: nextQ })}`, { scroll: false })
+    router.replace(
+      `${pathname}${withBrowseViewQuery(filtersToQuery({ ...latest, q: nextQ }), readBrowseView(params))}`,
+      { scroll: false },
+    )
   }
 
   function commitSearch(event?: { preventDefault: () => void }) {
@@ -336,6 +351,8 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
             onToggle={(value) => flip('gear', value)}
             onClearDimension={() => clearDimension('gear')}
           />
+
+          <BrowseViewToggle value={view} onChange={setBrowseView} className="ml-auto w-full sm:ml-0 sm:w-auto" />
         </div>
       </div>
 
@@ -365,6 +382,8 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
           <p className="text-ds-body text-ds-muted">No trucks in the catalog.</p>
         ) : results.length === 0 ? (
           <p className="text-ds-body text-ds-muted">No trucks match these filters.</p>
+        ) : view === 'table' ? (
+          <BrowseTruckTable trucks={results} />
         ) : (
           <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4 md:gap-4">
             {results.map((truck, index) => (

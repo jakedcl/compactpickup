@@ -1,5 +1,35 @@
 import { expect, test } from '@playwright/test'
-import { PUBLIC_ROUTES, PUBLIC_VIEWPORTS, smokePublicPage } from './public-smoke'
+import { mkdirSync } from 'node:fs'
+import path from 'node:path'
+import { PUBLIC_ROUTES, PUBLIC_VIEWPORTS, SCREENSHOT_ROOT, smokePublicPage } from './public-smoke'
+
+test.describe('redesign extras', () => {
+  test('truck page shows share control in summary card', async ({ page }) => {
+    await page.goto('/subaru/subaru-brat')
+    await expect(page.getByRole('button', { name: 'Share this truck' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'View specs' })).toBeVisible()
+  })
+
+  test('browse table view lists truck rows from Sanity', async ({ page }) => {
+    await page.goto('/browse?view=table')
+    await expect(page.getByRole('group', { name: 'Results layout' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Table', pressed: true })).toBeVisible()
+    const table = page.getByRole('table')
+    await expect(table).toBeVisible()
+    const rowLinks = table.getByRole('row').filter({ has: page.getByRole('link') })
+    await expect(rowLinks.first()).toBeVisible()
+    const linkCount = await table.getByRole('link').count()
+    expect(linkCount).toBeGreaterThan(0)
+  })
+
+  test('browse grid/table toggle updates URL', async ({ page }) => {
+    await page.goto('/browse')
+    await page.getByRole('button', { name: 'Table' }).click()
+    await expect(page).toHaveURL(/view=table/)
+    await page.getByRole('button', { name: 'Grid' }).click()
+    await expect(page).not.toHaveURL(/view=table/)
+  })
+})
 
 test.describe('redesign polish', () => {
   test('search fields link to scan with accessible label', async ({ page }) => {
@@ -38,5 +68,23 @@ for (const viewport of PUBLIC_VIEWPORTS) {
         await smokePublicPage(page, route, viewport.id, { screenshot: true })
       })
     }
+
+    test('browse table screenshot', async ({ page }) => {
+      await smokePublicPage(
+        page,
+        { name: 'browse-table', path: '/browse?view=table', status: 200 },
+        viewport.id,
+        { screenshot: true },
+      )
+    })
+
+    test('truck share screenshot', async ({ page }) => {
+      await page.goto('/subaru/subaru-brat', { waitUntil: 'load' })
+      await expect(page.getByRole('button', { name: 'Share this truck' })).toBeVisible()
+      const dir = path.join(SCREENSHOT_ROOT, viewport.id)
+      mkdirSync(dir, { recursive: true })
+      const card = page.locator('aside').filter({ has: page.getByRole('button', { name: 'Share this truck' }) })
+      await card.screenshot({ path: path.join(dir, 'truck-share-summary.png') })
+    })
   })
 }
