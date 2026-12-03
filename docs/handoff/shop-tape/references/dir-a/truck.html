@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jeep Comanche (MJ) · Compact Pickup</title><link rel="stylesheet" href="../fonts/geist.css"><style>@font-face{font-family:'VCR OSD Mono';src:url(../fonts/vcr.ttf) format('truetype');font-display:block}</style><style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font-family:'Geist',system-ui,sans-serif;font-size:15px;line-height:1.45}
+img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
+.wrap{width:min(1200px,calc(100% - 64px));margin:0 auto}
+.vcr{font-family:'VCR OSD Mono',monospace;font-weight:400}
+.mono{font-family:'Geist Mono',monospace}
+/* header */
+.hdr{position:relative;z-index:5}.hdr .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}.brand img{width:30px;height:30px}
+.nav{display:flex;gap:6px}.nav a{padding:8px 12px}
+.hdr .sp{flex:1}.kbd{font-family:'Geist Mono',monospace;font-size:12px}
+.hsearch{display:flex;align-items:center;gap:10px;width:280px;height:38px;padding:0 12px}
+.hsearch span{flex:1;opacity:.6;font-size:14px;white-space:nowrap}.hsearch span.kbd{flex:none}
+.mbtn{display:none}
+/* hero */
+.hero{padding:72px 0 56px}.hero .in{max-width:760px;margin:0 auto;text-align:center}
+.hero h1{margin:14px 0 12px;font-size:56px;line-height:1.04;letter-spacing:-.035em;font-weight:650}
+.lede{font-size:18px;margin:0 auto;max-width:560px}
+.search{position:relative;margin:30px auto 0;max-width:640px;text-align:left}
+.field{display:flex;align-items:center;gap:10px;height:56px;padding:0 8px 0 18px}
+.field .q{flex:1;font-size:17px}.field .q i{font-style:normal;opacity:.45}
+.caret{display:inline-block;width:2px;height:20px;vertical-align:-4px;margin-left:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;font-weight:600;font-size:14px;white-space:nowrap}
+.suggest{margin-top:8px;padding:6px}
+.sg-h{font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:10px 12px 6px}
+.hit{display:flex;align-items:center;gap:12px;padding:8px 12px}.hit img{width:56px;height:40px;object-fit:cover}
+.hit b{font-weight:600}.hit small{display:block;font-size:13px}.hit .go{margin-left:auto;font-size:12px}
+mark{background:none;color:inherit}
+.quick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;font-size:13px;font-weight:500;white-space:nowrap}
+.chip .n{font-family:'Geist Mono',monospace;font-size:12px;opacity:.6}
+/* sections */
+.sec{padding:40px 0}.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.sh h2{margin:0;font-size:24px;letter-spacing:-.02em;font-weight:650}.sh a{font-size:14px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{position:relative;display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:4/3;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover}
+.cc{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
+.meta{font-size:12px}.ct{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tg{font-size:12px;padding:2px 7px;font-family:'Geist Mono',monospace}
+.makers{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+.mk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:104px;text-align:center}
+.mk img{height:30px;width:auto;max-width:70%;object-fit:contain}.mk b{font-weight:600;font-size:14px}.mk small{font-size:12px}
+.mk .ini{font-size:20px;height:30px;line-height:30px}
+.feature{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
+.feature h3{font-size:34px;letter-spacing:-.03em;margin:10px 0;line-height:1.05}
+.feature p{font-size:16px;max-width:460px}
+.ftr{margin-top:40px;padding:28px 0 40px;font-size:13px}.ftr .wrap{display:flex;justify-content:space-between;gap:16px}
+/* browse */
+.phead{padding:36px 0 20px}.phead h1{margin:0;font-size:38px;letter-spacing:-.03em;font-weight:650}
+.phead .row{display:flex;gap:12px;align-items:center;margin-top:18px}
+.phead .field{flex:1;height:48px}
+.layout{display:grid;grid-template-columns:248px 1fr;gap:36px;align-items:start}
+.filters{position:sticky;top:16px}
+.fg{padding:16px 0}.fg h4{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.opt{display:flex;align-items:center;gap:10px;height:32px;font-size:14px}
+.opt .bx{width:18px;height:18px;flex:none}.opt .n{margin-left:auto;font-family:'Geist Mono',monospace;font-size:12px;opacity:.6}
+.tbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tbar .sp{flex:1}.res{font-size:14px}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.more{display:flex;justify-content:center;margin-top:28px}
+.mfil{display:none}
+/* truck */
+.crumb{font-size:13px;padding:22px 0 16px}
+.top{display:grid;grid-template-columns:1.45fr 1fr;gap:32px;align-items:start}
+.gal .main{position:relative;aspect-ratio:3/2;overflow:hidden}.gal .main img{width:100%;height:100%;object-fit:cover}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.thumbs div{aspect-ratio:3/2;overflow:hidden}.thumbs img{width:100%;height:100%;object-fit:cover}
+.sum{padding:26px}.sum h1{margin:6px 0 10px;font-size:44px;line-height:1.02;letter-spacing:-.035em;font-weight:650}
+.sum p{margin:0 0 18px;font-size:15px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px}.facts div{padding:11px 13px}
+.facts dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase}.facts dd{margin:3px 0 0;font-weight:600;font-size:15px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.tabs{display:flex;gap:4px;margin:36px 0 0;overflow:hidden}.tabs a{padding:12px 14px;font-size:14px;font-weight:500;white-space:nowrap}
+.split{display:grid;grid-template-columns:1.45fr 1fr;gap:40px;margin-top:8px}
+.split h2{font-size:20px;margin:0 0 14px;letter-spacing:-.02em}
+.spec{display:grid;grid-template-columns:170px 1fr;margin:0}.spec dt,.spec dd{margin:0;padding:10px 12px;font-size:14px}
+.engs{display:grid;gap:10px}.eng{display:flex;justify-content:space-between;gap:16px;padding:14px 16px}
+.eng b{display:block}.eng small{font-size:13px}.eng .hp{text-align:right;white-space:nowrap}.eng .hp strong{font-size:24px;display:block;line-height:1}
+.rel{display:grid;gap:10px}.rl{padding:12px 14px}.rl small{display:block;font-size:12px}
+.srcs{display:grid;gap:6px;font-size:13px}.srcs a{display:flex;gap:10px}
+@media (max-width:799px){
+ .wrap{width:calc(100% - 32px)}
+ .nav,.hsearch{display:none}.mbtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px}
+ .hero{padding:36px 0 28px}.hero h1{font-size:36px}.lede{font-size:16px}
+ .field{height:52px}.field .q{font-size:16px}
+ .grid,.bgrid{grid-template-columns:1fr 1fr;gap:12px}.ct{font-size:15px}.cc{padding:10px 10px 12px}
+ .tags .tg:nth-child(n+3){display:none}
+ .makers{grid-template-columns:repeat(3,1fr);gap:8px}.mk{height:88px}
+ .feature{grid-template-columns:1fr;gap:20px}.feature h3{font-size:28px}
+ .sh h2{font-size:20px}.sec{padding:28px 0}
+ .layout{grid-template-columns:1fr}.filters{display:none}.mfil{display:flex}
+ .phead h1{font-size:30px}.phead .row .btn.go{display:none}
+ .top,.split{grid-template-columns:1fr}.sum{padding:20px}.sum h1{font-size:34px}
+ .tabs{overflow-x:auto;margin-top:24px}.spec{grid-template-columns:118px 1fr}
+ .ftr .wrap{flex-direction:column}
+ .hit .go{display:none}
+}
+
+:root{--bg:#fff;--soft:#f6f6f7;--line:#e7e7ea;--ink:#0b0b0c;--mut:#6b6b76;--blue:#2f5bff;--osd:#0033cc;--tape:rgba(255,222,64,.86);--y:#ffe14a}
+body{background:var(--bg);color:var(--ink)}
+.hdr{border-bottom:1px solid var(--line)}.nav a{color:var(--mut);font-weight:500;position:relative}
+.nav a.on{color:var(--ink)}.nav a.on::after{content:"";position:absolute;left:6px;right:6px;bottom:-2px;height:9px;background:var(--tape);clip-path:polygon(1.0% 0.0%,2.2% 12.5%,1.5% 25.0%,2.4% 37.5%,2.5% 50.0%,0.3% 62.5%,0.1% 75.0%,3.3% 87.5%,1.0% 100.0%,99.1% 100.0%,96.0% 87.5%,98.1% 75.0%,96.7% 62.5%,98.1% 50.0%,97.4% 37.5%,99.4% 25.0%,97.5% 12.5%,96.5% 0.0%);transform:rotate(-1.5deg);z-index:-1}
+.hsearch{border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--mut)}.kbd{border:1px solid var(--line);border-radius:5px;padding:0 6px;background:#fff}
+.mbtn{border:1px solid var(--line);border-radius:10px}
+/* tape strip */
+.tape{position:absolute;z-index:3;height:24px;padding:0 14px;display:flex;align-items:center;font-family:'VCR OSD Mono',monospace;font-size:12px;letter-spacing:.08em;color:#1b1600;text-transform:uppercase;
+ background:var(--tape) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-blend-mode:multiply;clip-path:polygon(1.6% 0.0%,0.8% 10.0%,3.3% 20.0%,0.4% 30.0%,2.7% 40.0%,1.8% 50.0%,0.3% 60.0%,2.5% 70.0%,0.2% 80.0%,2.2% 90.0%,0.3% 100.0%,99.5% 100.0%,97.9% 90.0%,95.9% 80.0%,99.4% 70.0%,98.9% 60.0%,96.9% 50.0%,95.3% 40.0%,97.1% 30.0%,98.0% 20.0%,95.1% 10.0%,99.8% 0.0%);box-shadow:0 1px 0 rgba(0,0,0,.05);white-space:nowrap}
+.kick{display:inline-block;position:relative;font-family:'VCR OSD Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:5px 16px;color:#1b1600;
+ background:var(--tape) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-blend-mode:multiply;clip-path:polygon(1.8% 0.0%,2.2% 10.0%,3.7% 20.0%,1.9% 30.0%,2.0% 40.0%,2.3% 50.0%,0.7% 60.0%,2.0% 70.0%,2.5% 80.0%,3.2% 90.0%,0.4% 100.0%,98.8% 100.0%,99.6% 90.0%,96.8% 80.0%,97.2% 70.0%,99.8% 60.0%,96.1% 50.0%,96.1% 40.0%,97.4% 30.0%,97.5% 20.0%,99.4% 10.0%,99.9% 0.0%);transform:rotate(-1.2deg)}
+/* stamp */
+.stamp{display:inline-block;font-family:'VCR OSD Mono',monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--osd);border:2px solid var(--osd);outline:1px solid var(--osd);outline-offset:2px;padding:5px 10px;transform:rotate(-4deg);
+ -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 0 0 0 2.15'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>");mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 0 0 0 2.15'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>");opacity:.9}
+/* sticker */
+.stk{position:absolute;z-index:3;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transform:rotate(8deg)}
+.stk.y{background:var(--y);color:#161300}.stk.b{background:var(--osd);color:#fff}.stk.k{background:#111;color:#fff}
+.stk.round{width:62px;height:62px;padding:0;border-radius:50%;line-height:1;text-align:center;flex-direction:column}
+.hero{background:linear-gradient(var(--soft),#fff)}.hero h1{color:var(--ink)}.lede{color:var(--mut)}
+.field{background:#fff;border:1.5px solid var(--ink);border-radius:12px}.field svg{color:var(--mut)}.caret{background:var(--blue)}
+.btn{border-radius:9px;border:1px solid var(--line);background:#fff}.btn.go,.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.suggest{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -8px rgba(16,16,20,.18),0 2px 6px rgba(16,16,20,.06)}
+.sg-h{color:var(--mut);font-family:'Geist Mono',monospace}.hit{border-radius:8px}.hit.on{background:var(--soft)}.hit img{border-radius:5px}.hit small{color:var(--mut)}.hit .go{color:var(--mut)}
+.eic{width:56px;height:40px;display:grid;place-items:center;background:var(--soft);border-radius:5px;color:var(--mut)}
+mark{background:linear-gradient(transparent 45%,var(--tape) 45%,var(--tape) 92%,transparent 92%)}
+.chip{border:1px solid var(--line);border-radius:999px;background:#fff}
+.sh h2{}.sh a{color:var(--blue)}
+.card{border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(16,16,20,.06)}.card .ph{border-radius:11px 11px 0 0}
+.meta{color:var(--mut)}.tg{background:var(--soft);border-radius:6px;color:#3a3a42}
+.card .tape{top:10px;left:-6px;transform:rotate(-3deg)}.card .stk{top:-10px;right:-8px}
+.card{overflow:visible}
+.mk{border:1px solid var(--line);border-radius:12px;background:#fff}.mk small{color:var(--mut)}.mk .ini{font-family:'VCR OSD Mono',monospace;color:var(--mut)}
+.feature .fph{border-radius:4px;overflow:visible;transform:rotate(-1deg);box-shadow:0 10px 30px -10px rgba(0,0,0,.35);border:8px solid #fff;outline:1px solid var(--line)}
+.feature .fph .tape{top:-14px;left:50%;margin-left:-60px;width:120px;transform:rotate(-4deg)}
+.feature .fph .t2{top:auto;bottom:-12px;left:auto;right:-14px;width:90px;margin:0;transform:rotate(-38deg)}
+.feature .fph .stk{bottom:18px;left:-18px;transform:rotate(-10deg)}
+.feature p{color:var(--mut)}.acts .btn{height:44px}
+.ftr{border-top:1px solid var(--line);color:var(--mut)}
+/* browse */
+.filters{border:1px solid var(--line);border-radius:12px;padding:4px 18px;background:#fff}.fg+.fg{border-top:1px solid var(--line)}.fg h4{color:var(--mut);font-family:'Geist Mono',monospace}
+.opt .bx{border:1.5px solid #c9c9cf;border-radius:5px}.opt.on{font-weight:600}.opt.on .bx{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 3px #fff}
+.fmore{color:var(--blue);font-size:13px}
+.chip.act{border:0;border-radius:0;background:var(--tape) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-blend-mode:multiply;clip-path:polygon(2.5% 0.0%,3.0% 12.5%,3.2% 25.0%,3.8% 37.5%,3.0% 50.0%,3.7% 62.5%,0.1% 75.0%,1.9% 87.5%,3.8% 100.0%,97.4% 100.0%,96.4% 87.5%,99.5% 75.0%,98.1% 62.5%,99.0% 50.0%,97.8% 37.5%,97.7% 25.0%,99.9% 12.5%,99.1% 0.0%);padding:0 16px;font-family:'VCR OSD Mono',monospace;font-size:12px;letter-spacing:.06em;color:#1b1600}
+.clr{font-size:13px;color:var(--blue);margin-left:4px}.res{color:var(--mut)}.res b{color:var(--ink)}
+/* truck */
+.crumb{color:var(--mut)}.crumb b{color:var(--ink)}
+.gal .main{border-radius:12px;overflow:visible}.gal .main img{border-radius:12px}
+.gal .main .tape{top:-10px;left:28px;transform:rotate(-5deg);width:110px}.gal .main .t2{left:auto;right:30px;transform:rotate(4deg)}
+.gal .main .stk{right:18px;bottom:18px;transform:rotate(-8deg)}
+.thumbs div{border-radius:8px;border:2px solid transparent}.thumbs .on{border-color:var(--ink)}
+.sum{border:1px solid var(--line);border-radius:14px;position:relative}.sum p{color:#3a3a42}
+.sum .stamp{position:absolute;top:22px;right:20px}
+.facts{background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}.facts div{background:var(--soft)}.facts dt{color:var(--mut);font-family:'Geist Mono',monospace;font-size:10.5px}
+.tabs{border-bottom:1px solid var(--line)}.tabs a{color:var(--mut)}.tabs a.on{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
+.split h2{display:flex;align-items:center;gap:10px}
+.spec{border:1px solid var(--line);border-radius:10px;overflow:hidden}.spec dt{color:var(--mut);font-family:'Geist Mono',monospace;font-size:12.5px}.spec dt:nth-of-type(odd),.spec dt:nth-of-type(odd)+dd{background:var(--soft)}
+.eng{border:1px solid var(--line);border-radius:10px}.eng small{color:var(--mut)}.eng .hp strong{font-family:'VCR OSD Mono',monospace;font-weight:400;font-size:26px}
+.rl{border:1px solid var(--line);border-radius:10px}.rl small{color:var(--mut)}
+.srcs a{color:var(--blue)}.srcs .mono{color:var(--mut)}
+@media (max-width:799px){.hero h1{font-size:34px}.card .stk{transform:rotate(8deg) scale(.85)}.sum .stamp{position:static;margin-bottom:10px}.feature .fph{border-width:6px}}
+</style></head><body class="truck"><header class="hdr"><div class="wrap"><a class="brand"><img src="../img/truck-icon.png" alt="">Compact Pickup</a><nav class="nav"><a class="on">Browse</a><a class="">Makers</a><a class="">Timeline</a><a class="">Game</a></nav><div class="sp"></div>
+<div class="hsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search trucks, engines…</span><span class="kbd">/</span></div>
+<a class="mbtn" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a><a class="mbtn" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a></div></header><div class="wrap"><div class="crumb">Browse / Jeep / <b>Comanche (MJ)</b></div>
+<div class="top"><div class="gal"><div class="main"><img src="../img/jeep-comanche-0.jpg" alt="Jeep Comanche (MJ) 1986-1992, image 1 of 3"><span class="tape"></span><span class="tape t2"></span><span class="stk round b">4.0<br><small style="font-size:9px">six</small></span></div><div class="thumbs"><div class="on"><img src="../img/jeep-comanche-0.jpg" alt=""></div><div class=""><img src="../img/jeep-comanche-1.jpg" alt=""></div><div class=""><img src="../img/jeep-comanche-2.jpg" alt=""></div></div></div><aside class="sum"><span class="stamp">Sourced · 4 refs</span><span class="kick">Jeep · 1986–1992 · MJ</span><h1>Comanche (MJ)</h1><p>The Jeep Comanche (MJ) was a compact pickup built on the Cherokee XJ in Toledo from 1985 to 1992. With the legendary 4.0-liter inline-six, 6- and 7-foot beds and strong off-road ability, about 190,000 were made before Chrysler discontinued it.</p><dl class="facts"><div><dt>Years (US)</dt><dd>1986–1992</dd></div><div><dt>Drive</dt><dd>RWD / 4WD</dd></div><div><dt>Engines</dt><dd>4 · 2.1–4.0 L</dd></div><div><dt>Max output</dt><dd>173 hp</dd></div><div><dt>Body</dt><dd>2-door pickup</dd></div><div><dt>Built in</dt><dd>Toledo, OH</dd></div></dl>
+<div class="acts"><span class="btn pri">Jump to specs</span><span class="btn">Sources (4)</span></div></aside></div>
+<nav class="tabs"><a class="on">Overview</a><a class="">Specs</a><a class="">Engines</a><a class="">Photos</a><a class="">Related</a><a class="">Sources</a></nav>
+<div class="split"><div><section class="sec"><h2>Spec sheet</h2><dl class="spec"><dt>Years (US)</dt><dd>1986–1992</dd><dt>Body</dt><dd>2-door pickup</dd><dt>Drivetrain</dt><dd>RWD, 4WD (Command-Trac part-time; Selec-Trac full-time)</dd><dt>Transmissions</dt><dd>Aisin AX-4 / AX-5 manual, Peugeot BA10/5 5-speed (4.0, to Mar 1989), Aisin AX-15 5-speed (4.0, from Mar 1989), TorqueFlite A904 3-speed (1986), Aisin AW-4 / 30-40LE 4-speed automatic</dd><dt>Trims</dt><dd>Base, Custom, Chief (1987-88), Laredo (1987-90), Pioneer (1987-92), Eliminator (1988-92), Olympic Edition (1988)</dd><dt>Markets</dt><dd>US, Canada</dd><dt>Assembly</dt><dd>Toledo, OH</dd><dt>Codes</dt><dd>MJ, Uniframe</dd><dt>Length</dt><dd>179.2 / 194 in</dd><dt>Wheelbase</dt><dd>113 / 119.9 in</dd><dt>Width</dt><dd>71.7 in</dd><dt>Height</dt><dd>64.7 in</dd><dt>Launch MSRP</dt><dd>US$7,049 (2WD, 1986)</dd></dl></section>
+<section class="sec"><h2>Engines</h2><div class="engs"><div class="eng"><div><b>2.5 L AMC 150</b><small>2.5 L I4 · 135 lb-ft · 1986-1992</small></div><span class="hp"><strong>117</strong><small>hp</small></span></div><div class="eng"><div><b>2.8 L GM LR2</b><small>2.8 L V6 · 150 lb-ft · 1986</small></div><span class="hp"><strong>115</strong><small>hp</small></span></div><div class="eng"><div><b>2.1 L Renault J8S turbodiesel</b><small>2.1 L I4 diesel turbo · 132 lb-ft · 1986-1987</small></div><span class="hp"><strong>85</strong><small>hp</small></span></div><div class="eng"><div><b>4.0 L AMC 242</b><small>4.0 L I6 · 220 lb-ft · 1987-1992</small></div><span class="hp"><strong>173</strong><small>hp</small></span></div></div></section></div>
+<div><section class="sec"><h2>Lineage</h2><div class="rel"><a class="rl"><small>Predecessor</small><b>Jeep Gladiator (SJ) / CJ-8</b></a><a class="rl"><small>Successor</small><b>Jeep Gladiator (JT, 2020)</b></a><a class="rl"><small>Related · platform donor</small><b>Jeep Cherokee (XJ)</b></a></div></section><section class="sec"><h2>Sources</h2><div class="srcs"><a><span class="mono">01</span>en.wikipedia.org/wiki/Jeep_Comanche</a><a><span class="mono">02</span>fueleconomy.gov · 1986 Jeep Comanche 2WD</a><a><span class="mono">03</span>fueleconomy.gov · 1992 Jeep Comanche Pickup 2WD</a><a><span class="mono">04</span>fueleconomy.gov · 1992 Jeep</a></div></section></div></div></div><footer class="ftr"><div class="wrap"><span>Compact Pickup · a field guide to small trucks</span><span>57 trucks · 15 makers · every spec sourced · jakedcl.com</span></div></footer></body></html>

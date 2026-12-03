@@ -1,0 +1,78 @@
+/*
+ * REFERENCE ONLY. Distilled from the approved Shop Tape mockup (dir-a/*.html) with the exact values it used.
+ * Do not paste blindly: put the tokens in src/styles/tokens.css (@theme), the rules in src/styles/shop-tape.css
+ * (imported from src/app/globals.css after tokens.css), and drive them from the TapeTag / TapePins / DataSticker / Stamp
+ * components in src/components/ui/. Components must not contain raw hex (ESLint rule); CSS files may.
+ */
+
+/* ---- tokens (go in tokens.css inside @theme) ---- */
+@theme {
+  --color-ds-tape: #ffe14a;          /* solid yellow; tape surface is this at .86 alpha (below) */
+  --color-ds-tape-ink: #161300;      /* text on tape; 14.3:1 on #ffe14a */
+  --color-ds-stamp: #0033cc;         /* blue "ink" for stamps + stickers; 8.95:1 on white */
+  --color-ds-on-stamp: #ffffff;
+  --shadow-ds-sticker: 0 2px 5px rgb(0 0 0 / 0.25);
+  /* Tape/stamp label font. Geist Mono by default. VCR OSD Mono only after Jake opts in (see DECISIONS.md D3). */
+  --font-ds-tape: var(--font-vcr, var(--font-geist-mono)), ui-monospace, monospace;
+}
+
+/* ---- shared textures: small inline SVG data URIs, no image files ---- */
+:root {
+  --st-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --st-speckle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 0 0 0 2.15'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>");
+  --st-tape-bg: rgb(255 222 64 / 0.86);
+  /* three torn-end shapes, taken from the mockup. Use a, b, c in rotation so no two neighbours match. */
+  --st-clip-a: polygon(1.6% 0%,0.8% 10%,3.3% 20%,0.4% 30%,2.7% 40%,1.8% 50%,0.3% 60%,2.5% 70%,0.2% 80%,2.2% 90%,0.3% 100%,99.5% 100%,97.9% 90%,95.9% 80%,99.4% 70%,98.9% 60%,96.9% 50%,95.3% 40%,97.1% 30%,98% 20%,95.1% 10%,99.8% 0%);
+  --st-clip-b: polygon(1.8% 0%,2.2% 10%,3.7% 20%,1.9% 30%,2% 40%,2.3% 50%,0.7% 60%,2% 70%,2.5% 80%,3.2% 90%,0.4% 100%,98.8% 100%,99.6% 90%,96.8% 80%,97.2% 70%,99.8% 60%,96.1% 50%,96.1% 40%,97.4% 30%,97.5% 20%,99.4% 10%,99.9% 0%);
+  --st-clip-c: polygon(2.5% 0%,3% 12.5%,3.2% 25%,3.8% 37.5%,3% 50%,3.7% 62.5%,0.1% 75%,1.9% 87.5%,3.8% 100%,97.4% 100%,96.4% 87.5%,99.5% 75%,98.1% 62.5%,99% 50%,97.8% 37.5%,97.7% 25%,99.9% 12.5%,99.1% 0%);
+}
+
+/* ---- Tape tag: kicker, year tag, active filter chip, current-nav underline ---- */
+.st-tape {
+  display: inline-flex; align-items: center; position: relative;
+  min-height: 24px; padding: 0 14px;
+  font-family: var(--font-ds-tape); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+  color: var(--color-ds-tape-ink);
+  background: var(--st-tape-bg) var(--st-grain); background-blend-mode: multiply;
+  clip-path: var(--st-clip-a);
+  box-shadow: 0 1px 0 rgb(0 0 0 / .05); /* note: clip-path clips this; it is only visible on unclipped fallbacks */
+  transform: rotate(-1.2deg);
+}
+.st-tape[data-shape="b"] { clip-path: var(--st-clip-b); }
+.st-tape[data-shape="c"] { clip-path: var(--st-clip-c); }
+.st-tape--kicker { font-size: 13px; padding: 5px 16px; letter-spacing: .1em; }
+/* year tag sits on the top-left corner of a card photo, hanging 6px off the edge */
+.st-tape--corner { position: absolute; top: 10px; left: -6px; z-index: 3; transform: rotate(-3deg); }
+/* current-nav underline: a 9px strip behind the link text */
+.st-tape--nav-underline { position: absolute; inset: auto 6px -2px 6px; height: 9px; padding: 0; min-height: 0; z-index: -1; transform: rotate(-1.5deg); }
+
+/* ---- Tape pins: two strips holding a photo's top corners (one wrapper = 1 identity element) ---- */
+.st-pins { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.st-pins > i { position: absolute; top: -10px; width: 110px; height: 24px; background: var(--st-tape-bg) var(--st-grain); background-blend-mode: multiply; clip-path: var(--st-clip-a); }
+.st-pins > i:first-child { left: 28px; transform: rotate(-5deg); }
+.st-pins > i:last-child  { right: 30px; transform: rotate(4deg); clip-path: var(--st-clip-b); }
+
+/* ---- Data sticker: round-ended blue pill, white die-cut border. Text must come from data. ---- */
+.st-sticker {
+  position: absolute; z-index: 3; top: -10px; right: -8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 6px 10px; border-radius: 999px; border: 3px solid #fff;
+  background: var(--color-ds-stamp); color: var(--color-ds-on-stamp);
+  font-weight: 800; font-size: 12px; letter-spacing: .04em; text-transform: uppercase;
+  box-shadow: var(--shadow-ds-sticker); transform: rotate(8deg);
+}
+@media (max-width: 799px) { .st-sticker { transform: rotate(8deg) scale(.85); } }
+
+/* ---- Stamp: double-ruled blue label with speckle mask. Decorative; text must repeat data shown elsewhere. ---- */
+.st-stamp {
+  display: inline-block; font-family: var(--font-ds-tape); font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--color-ds-stamp); border: 2px solid var(--color-ds-stamp); outline: 1px solid var(--color-ds-stamp); outline-offset: 2px;
+  padding: 5px 10px; transform: rotate(-4deg); opacity: .9;
+  -webkit-mask: var(--st-speckle); mask: var(--st-speckle);
+}
+
+/* ---- Interaction (Phase 6) ---- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .st-card:hover .st-tape--corner { transform: rotate(-1.5deg) translateY(-1px); transition: transform 200ms var(--ease-ds-out, ease); }
+}
+@media (prefers-reduced-motion: reduce) { .st-tape, .st-sticker, .st-stamp, .st-pins > i { transition: none !important; } }
