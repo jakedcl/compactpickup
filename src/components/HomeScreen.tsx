@@ -14,7 +14,6 @@ import {
   Panel,
   SearchBox,
   Skeleton,
-  TapePins,
   TapeTag,
   buttonClassName,
 } from '@/components/ui/ds-index'
@@ -62,7 +61,7 @@ function FeaturedSlideshow({
       ) : status === 'loading' ? (
         <Skeleton className="aspect-[16/10] w-full max-w-3xl rounded-ds-lg" />
       ) : slide?.asset?._ref && slide.manufacturerSlug && slide.truckSlug ? (
-        <TapePins className="st-print mx-auto max-w-3xl rounded-ds-sm bg-ds-surface">
+        <div className="st-print mx-auto max-w-3xl rounded-ds-sm bg-ds-surface">
         <Link
           href={`/${slide.manufacturerSlug}/${slide.truckSlug}`}
           className="group relative block overflow-hidden rounded-[2px] bg-ds-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent"
@@ -96,7 +95,7 @@ function FeaturedSlideshow({
             </span>
           </div>
         </Link>
-        </TapePins>
+        </div>
       ) : (
         <p className="text-ds-body text-ds-muted">No truck photos yet.</p>
       )}

@@ -26,6 +26,5 @@ export { Skeleton, type SkeletonProps } from "./Skeleton";
 export { Table, type SpecTableRow, type TableProps } from "./Table";
 export { Tabs, type TabItem, type TabsProps } from "./Tabs";
 export { TapeTag, type TapeShape, type TapeTagProps, type TapeVariant } from "./TapeTag";
-export { TapePins } from "./TapePins";
 export { DataSticker } from "./DataSticker";
 export { Stamp } from "./Stamp";

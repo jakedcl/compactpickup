@@ -58,21 +58,6 @@
   pointer-events: none;
 }
 
-/* ---- Pins: two strips on a photo's top corners (parent: position: relative) ---- */
-.st-pins { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-.st-pins > i {
-  position: absolute;
-  top: -10px;
-  width: min(110px, 28%);
-  height: 24px;
-  background-color: var(--st-tape-bg);
-  background-image: var(--st-grain);
-  background-blend-mode: multiply;
-  clip-path: var(--st-clip-a);
-}
-.st-pins > i:first-child { left: 8%; transform: rotate(-5deg); }
-.st-pins > i:last-child { right: 8%; transform: rotate(4deg); clip-path: var(--st-clip-b); }
-
 /* ---- Sticker: blue pill with a white die-cut border (parent: position: relative) ---- */
 .st-sticker {
   position: absolute;
@@ -120,7 +105,7 @@
   pointer-events: none;
 }
 
-/* ---- Print-border photo (Home featured photo): white border, -1deg, soft shadow ---- */
+/* ---- Print-border photo (Home featured photo): white border, -1deg, soft shadow, no tape ---- */
 .st-print {
   border: 8px solid var(--color-ds-surface);
   box-shadow: var(--shadow-ds-pop);
@@ -135,7 +120,7 @@
   .st-card:hover .st-tape--corner { transform: rotate(-1.5deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .st-tape, .st-sticker, .st-stamp, .st-pins > i, .st-card { transition: none !important; }
+  .st-tape, .st-sticker, .st-stamp, .st-card { transition: none !important; }
 }
 
 /* Active-filter tape chip lives inside a <button>: press feedback on the button, tape stays decorative. */

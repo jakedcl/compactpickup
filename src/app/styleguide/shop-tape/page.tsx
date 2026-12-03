@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DataSticker, Stamp, TapePins, TapeTag } from "@/components/ui/ds-index";
+import { DataSticker, Stamp, TapeTag } from "@/components/ui/ds-index";
 import { cardSticker, sourceStampText, tapeYears } from "@/lib/shopTape";
 
 /** Shop Tape primitives, every variant. Lives on its own route so /styleguide keeps the "other pages" identity budget. */
@@ -36,13 +36,13 @@ export default function ShopTapeStyleguidePage() {
         </div>
       </section>
 
-      <section id="pins" className="mt-8 border-t border-ds-line pt-6">
-        <h2 className="mb-4 text-ds-h2 font-semibold tracking-tight">Pins and sticker</h2>
-        <TapePins className="max-w-md">
+      <section id="sticker" className="mt-8 border-t border-ds-line pt-6">
+        <h2 className="mb-4 text-ds-h2 font-semibold tracking-tight">Sticker</h2>
+        <div className="max-w-md">
           <div className="relative aspect-[4/3] rounded-ds-md bg-ds-surface-soft">
             <DataSticker inset>{cardSticker({ rank: { engine: "turbo" } }) ?? ""}</DataSticker>
           </div>
-        </TapePins>
+        </div>
       </section>
 
       <section id="stamp" className="mt-10 border-t border-ds-line pt-6">

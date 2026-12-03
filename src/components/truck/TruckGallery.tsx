@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import SanityImage from '@/components/SanityImage'
-import { DataSticker, TapePins } from '@/components/ui/ds-index'
+import { DataSticker } from '@/components/ui/ds-index'
 import { dsCn } from '@/components/ui/ds-cn'
 import { dsFocusRing } from '@/components/ui/ds-focus'
 import { imageAlt } from '@/lib/imageAlt'
@@ -61,8 +61,8 @@ export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
   return (
     <>
       <figure className="grid gap-2">
-        <TapePins
-          className="mx-auto w-full"
+        <div
+          className="relative mx-auto w-full"
           style={{ aspectRatio: `${ratio}`, maxWidth: `calc(${MAIN_MAX_HEIGHT} * ${ratio})` }}
         >
         <button
@@ -105,7 +105,7 @@ export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
           ) : null}
         </button>
         {sticker ? <DataSticker inset className="st-sticker--left">{sticker}</DataSticker> : null}
-        </TapePins>
+        </div>
 
         {active.caption?.trim() ? (
           <figcaption className="text-ds-body leading-snug text-ds-muted">{active.caption.trim()}</figcaption>

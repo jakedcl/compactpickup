@@ -107,11 +107,11 @@ type Budget = { tape: number; pins: number; sticker: number; stamp: number; tota
 
 /** Per-screen identity budget (docs/internal/shop-tape/README.md). Active-filter tape chips are added on Browse. */
 const BUDGETS: Array<{ name: string; path: string; budget: Budget; turbo?: boolean }> = [
-  { name: 'home', path: '/', budget: { tape: 2, pins: 1, sticker: 0, stamp: 0, total: 3 } },
+  { name: 'home', path: '/', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
   { name: 'browse', path: '/browse', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
   { name: 'browse (2 filters)', path: '/browse?decade=1970,1980', budget: { tape: 4, pins: 0, sticker: 0, stamp: 0, total: 4 } },
-  { name: 'truck with turbo', path: '/jeep/jeep-comanche', budget: { tape: 2, pins: 1, sticker: 1, stamp: 1, total: 5 }, turbo: true },
-  { name: 'truck without turbo', path: '/toyota/t100', budget: { tape: 2, pins: 1, sticker: 1, stamp: 1, total: 5 }, turbo: false },
+  { name: 'truck with turbo', path: '/jeep/jeep-comanche', budget: { tape: 2, pins: 0, sticker: 1, stamp: 1, total: 4 }, turbo: true },
+  { name: 'truck without turbo', path: '/toyota/t100', budget: { tape: 2, pins: 0, sticker: 1, stamp: 1, total: 4 }, turbo: false },
   { name: 'maker', path: '/subaru', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
   { name: 'timeline', path: '/timeline', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
   { name: 'game', path: '/game', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
@@ -154,7 +154,7 @@ for (const viewport of PUBLIC_VIEWPORTS) {
 
         const total = found.tape + found.pins + found.sticker + found.stamp
         expect(found.tape, 'tape').toBeLessThanOrEqual(entry.budget.tape)
-        expect(found.pins, 'pins').toBeLessThanOrEqual(entry.budget.pins)
+        expect(found.pins, 'photos are not taped up (no pins)').toBeLessThanOrEqual(entry.budget.pins)
         expect(found.sticker, 'stickers').toBeLessThanOrEqual(entry.budget.sticker)
         expect(found.stamp, 'stamp').toBeLessThanOrEqual(entry.budget.stamp)
         expect(total, 'total').toBeLessThanOrEqual(entry.budget.total)
