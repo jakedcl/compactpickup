@@ -141,7 +141,7 @@ After a scan, guesses, Wrong, and Not sure appear inline on `/scan` (no overlay 
 
 | Route | Per visitor | Whole site | Protects |
 |---|---|---|---|
-| `POST /api/scan` | 20 per 10 min | 2,000 per day | Function time and Neon compute (free tiers) |
+| `POST /api/scan` | 20 per 10 min, 40 per hour, 100 per day | 2,000 per day | Function time and Neon compute (free tiers) |
 | `POST /api/scan/submit` | 8 per day | 200 per day | R2 storage and your review queue |
 
 Also: same-origin check on both routes, a 64 KB body cap on scans and 4.5 MB on submissions, a sharp pixel limit (40 MP), and strict validation (768 finite numbers).
