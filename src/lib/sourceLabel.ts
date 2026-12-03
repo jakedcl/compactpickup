@@ -19,6 +19,16 @@ export function formatSourceLabel(url: string): string {
       if (segment) return `${host}/wiki/${segment}`
     }
 
+    if (host === 'commons.wikimedia.org') {
+      const segment = parsed.pathname.split('/').pop()
+      if (segment) {
+        const raw = decodeURIComponent(segment)
+        const filename = raw.startsWith('File:') ? raw.slice('File:'.length) : raw
+        const readable = filename.replace(/_/g, ' ')
+        return `Wikimedia Commons: ${readable}`
+      }
+    }
+
     const path = parsed.pathname === '/' ? '' : parsed.pathname.replace(/\/$/, '')
     return `${host}${path}`
   } catch {

@@ -51,7 +51,7 @@ export default function TruckGallery({ photos, truckTitle }: Props) {
 
   return (
     <>
-      <div className="grid gap-2">
+      <figure className="grid gap-2">
         <button
           ref={frameRef}
           type="button"
@@ -91,6 +91,10 @@ export default function TruckGallery({ photos, truckTitle }: Props) {
           ) : null}
         </button>
 
+        {active.caption?.trim() ? (
+          <figcaption className="text-ds-body leading-snug text-ds-muted">{active.caption.trim()}</figcaption>
+        ) : null}
+
         {photos.length > 1 ? (
           <div className="flex flex-wrap gap-2" role="list" aria-label="Gallery thumbnails">
             {photos.map((image, thumbIndex) => (
@@ -120,7 +124,7 @@ export default function TruckGallery({ photos, truckTitle }: Props) {
             ))}
           </div>
         ) : null}
-      </div>
+      </figure>
 
       {lightbox !== null ? (
         <TruckLightbox

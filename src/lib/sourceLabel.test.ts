@@ -12,3 +12,8 @@ test('formatSourceLabel keeps wikipedia path segment', () => {
   const url = 'https://en.wikipedia.org/wiki/Subaru_BRAT'
   assert.equal(formatSourceLabel(url), 'en.wikipedia.org/wiki/Subaru_BRAT')
 })
+
+test('formatSourceLabel shortens Wikimedia Commons file URLs', () => {
+  const url = 'https://commons.wikimedia.org/wiki/File:1995_Toyota_T100_Xtracab.jpg'
+  assert.equal(formatSourceLabel(url), 'Wikimedia Commons: 1995 Toyota T100 Xtracab.jpg')
+})
