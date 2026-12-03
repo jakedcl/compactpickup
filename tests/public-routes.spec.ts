@@ -10,6 +10,11 @@ test.describe('redesign extras', () => {
     await expect(page.getByRole('link', { name: 'View specs' })).toBeVisible()
   })
 
+  test('truck page shows hero photo credit when caption is set', async ({ page }) => {
+    await page.goto('/toyota/t100')
+    await expect(page.getByText(/via Wikimedia Commons/, { exact: false })).toBeVisible()
+  })
+
   test('browse table view lists truck rows from Sanity', async ({ page }) => {
     await page.goto('/browse?view=table')
     await expect(page.getByRole('group', { name: 'Results layout' })).toBeVisible()
@@ -85,6 +90,15 @@ for (const viewport of PUBLIC_VIEWPORTS) {
       mkdirSync(dir, { recursive: true })
       const card = page.locator('aside').filter({ has: page.getByRole('button', { name: 'Share this truck' }) })
       await card.screenshot({ path: path.join(dir, 'truck-share-summary.png') })
+    })
+
+    test('truck hero credit screenshot', async ({ page }) => {
+      await page.goto('/toyota/t100', { waitUntil: 'load' })
+      await expect(page.getByText(/via Wikimedia Commons/, { exact: false })).toBeVisible()
+      const dir = path.join(SCREENSHOT_ROOT, viewport.id)
+      mkdirSync(dir, { recursive: true })
+      const gallery = page.locator('figure').filter({ has: page.getByText(/via Wikimedia Commons/) })
+      await gallery.screenshot({ path: path.join(dir, 'truck-hero-credit.png') })
     })
   })
 }
