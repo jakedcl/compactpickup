@@ -27,8 +27,11 @@ img {
   max-width: 100%;
 }
 
-a {
-  color: inherit;
+/* In @layer base so Tailwind color utilities on links (e.g. white text on the ink buttons) win. Unlayered, this rule hid their text. */
+@layer base {
+  a {
+    color: inherit;
+  }
 }
 
 input {

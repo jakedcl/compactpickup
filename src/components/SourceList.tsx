@@ -23,7 +23,7 @@ export default function SourceList({ sources }: { sources?: Array<string | null>
               )}
             >
               <span
-                className="flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center rounded-ds-sm bg-ds-surface-soft font-ds-sans text-ds-meta font-semibold text-ds-muted"
+                className="flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center rounded-ds-sm bg-ds-surface-soft font-ds-mono text-ds-meta font-semibold text-ds-muted"
                 aria-hidden
               >
                 {index + 1}

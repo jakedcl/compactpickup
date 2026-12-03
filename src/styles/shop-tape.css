@@ -97,6 +97,7 @@
   pointer-events: none;
 }
 .st-sticker--inset { top: auto; right: 12px; bottom: 12px; }
+.st-sticker--left { right: auto; left: 12px; transform: rotate(-6deg); }
 @media (max-width: 799px) { .st-sticker { transform: rotate(8deg) scale(0.9); } }
 
 /* ---- Stamp: double-ruled blue label with a speckle mask. Decorative; repeats data shown elsewhere. ---- */

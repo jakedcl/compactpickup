@@ -9,6 +9,7 @@ import RelatedTrucks from '@/components/RelatedTrucks'
 import SourceList from '@/components/SourceList'
 import TruckSpecSheet from '@/components/TruckSpecSheet'
 import { TruckShareButton } from '@/components/truck/TruckShareButton'
+import { Stamp, TapeTag } from '@/components/ui/ds-index'
 import { dsCn } from '@/components/ui/ds-cn'
 import { dsFocusRing, dsTouchMin } from '@/components/ui/ds-focus'
 import { canonicalUrl } from '@/lib/metadata'
@@ -19,7 +20,8 @@ import {
   visibleContentBlocks,
 } from '@/lib/contentSections'
 import { modelTitle } from '@/lib/makes'
-import { cleanText, contentFlags } from '@/lib/truckDisplay'
+import { cardSticker, sourceStampText } from '@/lib/shopTape'
+import { cleanSources, cleanText, contentFlags } from '@/lib/truckDisplay'
 import type { TruckModel } from '@/lib/truckModel'
 import { summaryCardFacts } from '@/lib/truckSummaryFacts'
 
@@ -41,6 +43,7 @@ export default function TruckDetail({
   const displayTitle = modelTitle(truckModel.manufacturer?.name, truckModel.title)
   const modelSlug = truckModel.slug.current
   const shareUrl = canonicalUrl(`/${manufacturerSlug}/${modelSlug}`)
+  const stamp = sourceStampText(cleanSources(truckModel.sources))
   const shareTitle = `${displayTitle} · Compact Pickup`
 
   return (
@@ -69,11 +72,16 @@ export default function TruckDetail({
         </nav>
 
         <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr] lg:gap-8">
-          <TruckGallery photos={photos} truckTitle={truckModel.title} />
+          <TruckGallery photos={photos} truckTitle={truckModel.title} sticker={cardSticker(truckModel)} />
 
           <aside className="rounded-ds-lg border border-ds-line bg-ds-surface p-5 shadow-ds-card lg:sticky lg:top-24 lg:self-start">
-            <p className="text-ds-chip text-ds-muted">{truckModel.manufacturer.name}</p>
-            <h1 className="mt-0.5 font-ds-sans text-ds-h1 font-semibold tracking-tight text-ds-ink">
+            <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between">
+              <TapeTag variant="kicker">
+                {[truckModel.manufacturer.name, cleanText(truckModel.yearRange)].filter(Boolean).join(' · ')}
+              </TapeTag>
+              {stamp ? <Stamp className="mr-1 mt-1 shrink-0">{stamp}</Stamp> : null}
+            </div>
+            <h1 className="mt-3 font-ds-sans text-ds-h1 font-semibold tracking-tight text-ds-ink">
               {displayTitle}
             </h1>
             {summary ? (

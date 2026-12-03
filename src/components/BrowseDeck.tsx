@@ -213,8 +213,11 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
     if (event.key === 'Escape') setSuggestOpen(false)
   }
 
-  const stickerIds = new Set(
-    results.filter((truck) => cardSticker({ rank: truck.rank })).slice(0, BROWSE_STICKERS).map((truck) => truck.id),
+  const stickers = new Map(
+    results
+      .map((truck) => [truck.id, cardSticker({ rank: truck.rank })] as const)
+      .filter((entry): entry is readonly [string, string] => entry[1] !== null)
+      .slice(0, BROWSE_STICKERS),
   )
   const countLabel = results.length === 1 ? '1 truck' : `${results.length} trucks`
   const activeId = suggestions[activeSug] ? `${listId}-${suggestions[activeSug].id}` : undefined
@@ -407,7 +410,7 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
           <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4 md:gap-4">
             {results.map((truck, index) => (
               <li key={truck.id}>
-                <CatalogTruckCard truck={truck} priority={index < 4} sticker={stickerIds.has(truck.id) ? 'Turbo' : null} />
+                <CatalogTruckCard truck={truck} priority={index < 4} sticker={stickers.get(truck.id) ?? null} />
               </li>
             ))}
           </ul>

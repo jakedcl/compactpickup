@@ -37,7 +37,7 @@ export default function TruckEnginePanels({ truck }: { truck: TruckSpecData }) {
                 ) : null}
               </div>
               <div className="text-right">
-                <p className="font-ds-sans text-[1.375rem] font-semibold leading-none tracking-tight text-ds-ink">
+                <p className="font-ds-mono text-[1.75rem] font-semibold leading-none tracking-tight text-ds-ink">
                   {hp ? hp.replace(' hp', '') : '—'}
                   <span className="mt-1 block text-ds-meta font-normal text-ds-muted">hp</span>
                 </p>

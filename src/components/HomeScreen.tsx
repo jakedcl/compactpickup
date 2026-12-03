@@ -183,8 +183,14 @@ export default function HomeScreen({
   const quickChips = useMemo(() => (catalogStatus === 'ready' ? homeQuickChips(trucks) : []), [catalogStatus, trucks])
   const popular = useMemo(() => (catalogStatus === 'ready' ? popularCatalogTrucks(trucks) : []), [catalogStatus, trucks])
   const makerCounts = useMemo(() => makerTruckCounts(trucks), [trucks])
-  const stickerIds = useMemo(
-    () => new Set(popular.filter((truck) => cardSticker({ rank: truck.rank })).slice(0, HOME_STICKERS).map((truck) => truck.id)),
+  const stickers = useMemo(
+    () =>
+      new Map(
+        popular
+          .map((truck) => [truck.id, cardSticker({ rank: truck.rank })] as const)
+          .filter((entry): entry is readonly [string, string] => entry[1] !== null)
+          .slice(0, HOME_STICKERS),
+      ),
     [popular],
   )
   const decadeChoices = useMemo(() => (catalogStatus === 'ready' ? filterChoices(trucks).decades : []), [catalogStatus, trucks])
@@ -375,7 +381,7 @@ export default function HomeScreen({
                     priority={index < 4}
                     tape={index % 3 === 0 && index / 3 < HOME_TAPES ? tapeYears(truck) : null}
                     tapeShape={index === 0 ? 'a' : 'b'}
-                    sticker={stickerIds.has(truck.id) ? 'Turbo' : null}
+                    sticker={stickers.get(truck.id) ?? null}
                   />
                 </li>
               ))}

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import SanityImage from '@/components/SanityImage'
+import { DataSticker, TapePins } from '@/components/ui/ds-index'
 import { dsCn } from '@/components/ui/ds-cn'
 import { dsFocusRing } from '@/components/ui/ds-focus'
 import { imageAlt } from '@/lib/imageAlt'
@@ -11,9 +12,11 @@ import TruckLightbox, { type GalleryImage } from '@/components/truck/TruckLightb
 type Props = {
   photos: GalleryImage[]
   truckTitle: string
+  /** Blue sticker text from cardSticker(), or null. */
+  sticker?: string | null
 }
 
-export default function TruckGallery({ photos, truckTitle }: Props) {
+export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
   const [index, setIndex] = useState(0)
   const [lightbox, setLightbox] = useState<number | null>(null)
   const startX = useRef<number | null>(null)
@@ -52,6 +55,7 @@ export default function TruckGallery({ photos, truckTitle }: Props) {
   return (
     <>
       <figure className="grid gap-2">
+        <TapePins>
         <button
           ref={frameRef}
           type="button"
@@ -90,6 +94,8 @@ export default function TruckGallery({ photos, truckTitle }: Props) {
             </span>
           ) : null}
         </button>
+        {sticker ? <DataSticker inset className="st-sticker--left">{sticker}</DataSticker> : null}
+        </TapePins>
 
         {active.caption?.trim() ? (
           <figcaption className="text-ds-body leading-snug text-ds-muted">{active.caption.trim()}</figcaption>
