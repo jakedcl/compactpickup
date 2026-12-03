@@ -1,12 +1,11 @@
 import 'server-only'
 import { cache } from 'react'
 import { unstable_cache } from 'next/cache'
-import type { ShelfManufacturer } from '@/components/TapeShelf'
 import type { TimelineTruck } from '@/components/TruckTimelineCard'
-import type { TruckModel } from '@/components/TruckModelView'
+import type { SanityImageValue } from '@/lib/sanityImage'
+import type { TruckModel } from '@/lib/truckModel'
 import { buildDeck, type GameStill } from '@/lib/gameDeck'
 import { client } from '@/lib/sanityClient'
-import type { SanityImageValue } from '@/lib/sanityImage'
 import {
   allTruckImagesQuery,
   manufacturerBySlugQuery,
@@ -22,6 +21,15 @@ import { FEATURED_MAKE_SLUGS, isCatchAllMake, showsOnShelf } from '@/lib/makes'
 import { compareTrucksByYear } from '@/lib/truckDisplay'
 
 const hour = { revalidate: 3600 }
+
+export type HomeManufacturer = {
+  _id: string
+  name: string
+  slug: { current: string }
+  featured?: boolean | null
+  isCatchAll?: boolean | null
+  logo?: SanityImageValue | null
+}
 
 export type ManufacturerRecord = {
   _id: string
@@ -51,7 +59,7 @@ export type ManufacturerTruckRecord = {
   }
 }
 
-function sortManufacturers(data: ShelfManufacturer[]) {
+function sortManufacturers(data: HomeManufacturer[]) {
   return [...data].sort((a, b) => {
     if (a.name === "More..." || a.name === "One-Off's") return 1
     if (b.name === "More..." || b.name === "One-Off's") return -1
@@ -68,7 +76,7 @@ const readManufacturers = unstable_cache(
       featured: make.featured,
       isCatchAll: make.isCatchAll,
     }))
-    return sortManufacturers(filtered as ShelfManufacturer[])
+    return sortManufacturers(filtered as HomeManufacturer[])
   },
   ['home-manufacturers'],
   { ...hour, tags: ['home-shelf'] },
@@ -84,7 +92,7 @@ const readTruckImageRows = unstable_cache(
 )
 
 export async function getHomePageData(): Promise<{
-  manufacturers: ShelfManufacturer[]
+  manufacturers: HomeManufacturer[]
   makerStatus: 'ready' | 'error'
 }> {
   try {

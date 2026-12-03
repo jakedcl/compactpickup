@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Button, Chip, Panel } from '@/components/ui/ds-index'
 import { binderApi, BinderApiError, SANITY_SYNC_TIMEOUT_MS } from '@/app/binder/api'
 import { CoverageList, type CoverageItem } from '@/app/binder/coverage-list'
 import { useFingerprintRunner, FingerprintPanel } from '@/app/binder/fingerprint-queue'
@@ -448,54 +449,62 @@ export function Dashboard({ initialCounts }: { initialCounts: Counts | null }) {
       <div className="binder-top">
         <div className="binder-tabs" role="tablist" aria-label="Photo library">
           {(['pending', 'approved', 'rejected'] as const).map((status) => (
-            <button
+            <Chip
               key={status}
-              type="button"
               role="tab"
-              className={tab === status ? 'btn btn-accent' : 'btn'}
+              variant={tab === status ? 'selected' : 'default'}
               aria-selected={tab === status}
+              count={counts ? counts[status] : undefined}
               onClick={() => setTab(status)}
             >
-              <span>{status === 'pending' ? 'Pending' : status === 'approved' ? 'Approved' : 'Rejected'}</span>
-              <strong>{counts ? counts[status] : '—'}</strong>
-            </button>
+              {status === 'pending' ? 'Pending' : status === 'approved' ? 'Approved' : 'Rejected'}
+            </Chip>
           ))}
-          <button type="button" role="tab" className={tab === 'coverage' ? 'btn btn-accent' : 'btn'} aria-selected={tab === 'coverage'} onClick={() => setTab('coverage')}>
+          <Chip
+            role="tab"
+            variant={tab === 'coverage' ? 'selected' : 'default'}
+            aria-selected={tab === 'coverage'}
+            onClick={() => setTab('coverage')}
+          >
             Coverage
-          </button>
+          </Chip>
         </div>
         <LogoutButton />
       </div>
 
-      <section className="binder-section" aria-label="Tools">
-        <h2>Tools</h2>
+      <Panel variant="soft" title="Tools" className="binder-section" aria-label="Tools">
         <div className="binder-tools">
           <div className="binder-tool">
-            <button type="button" className="btn" onClick={() => startReview()} disabled={!photoTab || photos.length === 0}>
+            <Button type="button" variant="secondary" onClick={() => startReview()} disabled={!photoTab || photos.length === 0}>
               Start review
-            </button>
+            </Button>
             <p>Go through photos one at a time.</p>
           </div>
           <div className="binder-tool">
-            <button type="button" className={adding ? 'btn btn-accent' : 'btn'} aria-pressed={adding} onClick={() => setAdding((value) => !value)}>
+            <Button
+              type="button"
+              variant={adding ? 'primary' : 'secondary'}
+              aria-pressed={adding}
+              onClick={() => setAdding((value) => !value)}
+            >
               Add photos
-            </button>
+            </Button>
             <p>Upload photos into Pending.</p>
           </div>
           <div className="binder-tool">
-            <button type="button" className="btn" onClick={() => void importSanity()} disabled={busy}>
+            <Button type="button" variant="secondary" onClick={() => void importSanity()} disabled={busy}>
               Import Sanity photos
-            </button>
+            </Button>
             <p>Copy gallery images from the catalog into Pending.</p>
           </div>
           <div className="binder-tool is-quiet">
-            <button type="button" className="btn btn-quiet" onClick={() => void fingerprintMissing()}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => void fingerprintMissing()}>
               Finish missing fingerprints
-            </button>
+            </Button>
             <p>Makes fingerprints for approved photos that don&apos;t have one yet. Doesn&apos;t change or approve anything.</p>
           </div>
         </div>
-      </section>
+      </Panel>
       {adding ? (
         trucks && trucks.length > 0 ? (
           <UploadPanel
@@ -518,17 +527,17 @@ export function Dashboard({ initialCounts }: { initialCounts: Counts | null }) {
       {saves.retries.length > 0 ? (
         <p className="binder-note is-bad" role="alert">
           {saves.retries.length === 1 ? '1 photo did not save.' : `${saves.retries.length} photos did not save.`}{' '}
-          <button type="button" className="btn" onClick={saves.retryAll}>
+          <Button type="button" variant="secondary" size="sm" onClick={saves.retryAll}>
             Retry
-          </button>
+          </Button>
         </p>
       ) : null}
       {trucksError ? (
         <p className="binder-note is-bad" role="alert">
           {trucksError}{' '}
-          <button type="button" className="btn" onClick={() => void loadTrucks()}>
+          <Button type="button" variant="secondary" size="sm" onClick={() => void loadTrucks()}>
             Try again
-          </button>
+          </Button>
         </p>
       ) : null}
 
@@ -574,27 +583,27 @@ export function Dashboard({ initialCounts }: { initialCounts: Counts | null }) {
           <section className="binder-section" aria-label="Selection">
             <h2>Selection</h2>
             <div className="binder-selection">
-              <button type="button" className="btn" onClick={() => void selectAll()} disabled={selectingAll || busy || photos.length === 0}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => void selectAll()} disabled={selectingAll || busy || photos.length === 0}>
                 {selectingAll ? 'Selecting' : 'Select all'}
-              </button>
-              <button type="button" className="btn" onClick={() => setSelected((current) => applySelection(current, 'clear', []))} disabled={selected.size === 0}>
+              </Button>
+              <Button type="button" variant="secondary" size="sm" onClick={() => setSelected((current) => applySelection(current, 'clear', []))} disabled={selected.size === 0}>
                 Clear selected
-              </button>
+              </Button>
               <span>{selected.size} selected</span>
               {photoTab !== 'approved' ? (
-                <button type="button" className="btn btn-accent" disabled={busy || selected.size === 0} onClick={() => runStatus([...selected], 'approved')}>
+                <Button type="button" variant="primary" size="sm" disabled={busy || selected.size === 0} onClick={() => runStatus([...selected], 'approved')}>
                   Approve
-                </button>
+                </Button>
               ) : null}
               {photoTab !== 'rejected' ? (
-                <button type="button" className="btn" disabled={busy || selected.size === 0} onClick={() => runStatus([...selected], 'rejected')}>
+                <Button type="button" variant="secondary" size="sm" disabled={busy || selected.size === 0} onClick={() => runStatus([...selected], 'rejected')}>
                   Reject
-                </button>
+                </Button>
               ) : null}
               {photoTab !== 'pending' ? (
-                <button type="button" className="btn" disabled={busy || selected.size === 0} onClick={() => runStatus([...selected], 'pending')}>
+                <Button type="button" variant="secondary" size="sm" disabled={busy || selected.size === 0} onClick={() => runStatus([...selected], 'pending')}>
                   Pending
-                </button>
+                </Button>
               ) : null}
             </div>
           </section>
@@ -602,13 +611,14 @@ export function Dashboard({ initialCounts }: { initialCounts: Counts | null }) {
           {listError ? (
             <p className="binder-note is-bad" role="alert">
               {listError}{' '}
-              <button
+              <Button
                 type="button"
-                className="btn"
+                variant="secondary"
+                size="sm"
                 onClick={() => void loadPhotos(photoTab, modelFilter, modelIds, null, aiOutcomeFilter, aiSort)}
               >
                 Try again
-              </button>
+              </Button>
             </p>
           ) : null}
           {!listLoading && !listError && photos.length === 0 ? (
@@ -655,14 +665,14 @@ export function Dashboard({ initialCounts }: { initialCounts: Counts | null }) {
           </ul>
           {cursor ? (
             <div className="binder-actions">
-              <button
+              <Button
                 type="button"
-                className="btn"
+                variant="secondary"
                 onClick={() => void loadPhotos(photoTab, modelFilter, modelIds, cursor, aiOutcomeFilter, aiSort)}
                 disabled={listLoading}
               >
                 {listLoading ? 'Loading' : 'More photos'}
-              </button>
+              </Button>
             </div>
           ) : null}
         </section>
@@ -692,9 +702,9 @@ export function Dashboard({ initialCounts }: { initialCounts: Counts | null }) {
             {modelFilter || makeFilter ? ' for this make/model' : ''}. {matched} photos.
           </p>
           <div className="binder-bulk-buttons">
-            <button type="button" className="btn btn-accent" disabled={busy} onClick={() => void bulkApproveLooksRight()}>
+            <Button type="button" variant="primary" fullWidth disabled={busy} onClick={() => void bulkApproveLooksRight()}>
               Approve all shown ({matched})
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}
