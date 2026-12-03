@@ -45,6 +45,7 @@ export function buttonClassName({
     "inline-flex items-center justify-center font-ds-sans font-medium",
     dsFocusRing,
     dsMotionSafe,
+    "motion-safe:active:translate-y-px",
     variantClasses[variant],
     sizeClasses[size],
     fullWidth && "w-full",

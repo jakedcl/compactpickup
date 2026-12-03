@@ -144,3 +144,12 @@
   .st-chip-button:hover .st-tape { transform: rotate(-0.4deg) translateY(-1px); }
   .st-chip-button:active .st-tape { transform: rotate(-1.2deg) scale(0.97); }
 }
+
+/* Text links: underline appears on hover and its offset eases in (120ms). Hover devices, motion allowed. */
+.st-link { text-decoration: underline transparent; text-underline-offset: 6px; }
+@media (hover: hover) {
+  .st-link:hover { text-decoration-color: currentColor; text-underline-offset: 3px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .st-link { transition: text-underline-offset var(--duration-ds-fast) var(--ease-ds-out), text-decoration-color var(--duration-ds-fast); }
+}

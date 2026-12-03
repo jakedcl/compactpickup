@@ -102,3 +102,106 @@ for (const viewport of PUBLIC_VIEWPORTS) {
     })
   })
 }
+
+type Budget = { tape: number; pins: number; sticker: number; stamp: number; total: number }
+
+/** Per-screen identity budget (docs/internal/shop-tape/README.md). Active-filter tape chips are added on Browse. */
+const BUDGETS: Array<{ name: string; path: string; budget: Budget; turbo?: boolean }> = [
+  { name: 'home', path: '/', budget: { tape: 4, pins: 1, sticker: 2, stamp: 0, total: 7 } },
+  { name: 'browse', path: '/browse', budget: { tape: 2, pins: 0, sticker: 3, stamp: 0, total: 5 } },
+  { name: 'browse (2 filters)', path: '/browse?decade=1970,1980', budget: { tape: 4, pins: 0, sticker: 0, stamp: 0, total: 4 } },
+  { name: 'truck with turbo', path: '/jeep/jeep-comanche', budget: { tape: 2, pins: 1, sticker: 1, stamp: 1, total: 5 }, turbo: true },
+  { name: 'truck without turbo', path: '/toyota/t100', budget: { tape: 2, pins: 1, sticker: 1, stamp: 1, total: 5 }, turbo: false },
+  { name: 'maker', path: '/subaru', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
+  { name: 'timeline', path: '/timeline', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
+  { name: 'game', path: '/game', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
+  { name: 'scan', path: '/scan', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
+  { name: 'styleguide', path: '/styleguide', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
+  { name: '404', path: '/subaru/__compactpickup-phase0-missing__', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
+]
+const FIRST_VIEWPORT_MAX: Record<string, number> = { '390': 3, '1440': 4 }
+
+for (const viewport of PUBLIC_VIEWPORTS) {
+  test.describe(`shop tape identity budget @ ${viewport.id}px`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height })
+    })
+
+    for (const entry of BUDGETS) {
+      test(`${entry.name} stays within budget`, async ({ page }) => {
+        await page.goto(entry.path, { waitUntil: 'load' })
+        await page.waitForTimeout(entry.path === '/' ? 2500 : 800)
+        const found = await page.evaluate((vh) => {
+          const out = { tape: 0, pins: 0, sticker: 0, stamp: 0, inFirstView: 0, tapeHasText: 0, yellowOutsideTape: 0, stickerTexts: [] as string[] }
+          document.querySelectorAll<HTMLElement>('[data-identity]').forEach((el) => {
+            const rect = el.getBoundingClientRect()
+            if (rect.width === 0 || rect.height === 0) return
+            const kind = el.dataset.identity as 'tape' | 'pins' | 'sticker' | 'stamp'
+            out[kind] += 1
+            if (rect.top < vh && rect.bottom > 0) out.inFirstView += 1
+            if (kind === 'sticker') out.stickerTexts.push(el.textContent?.trim() ?? '')
+          })
+          return out
+        }, viewport.height)
+
+        const total = found.tape + found.pins + found.sticker + found.stamp
+        expect(found.tape, 'tape').toBeLessThanOrEqual(entry.budget.tape)
+        expect(found.pins, 'pins').toBeLessThanOrEqual(entry.budget.pins)
+        expect(found.sticker, 'stickers').toBeLessThanOrEqual(entry.budget.sticker)
+        expect(found.stamp, 'stamp').toBeLessThanOrEqual(entry.budget.stamp)
+        expect(total, 'total').toBeLessThanOrEqual(entry.budget.total)
+        expect(found.inFirstView, 'identity elements in first viewport').toBeLessThanOrEqual(FIRST_VIEWPORT_MAX[viewport.id])
+        for (const text of found.stickerTexts) expect(text).toBe('Turbo')
+        if (entry.turbo !== undefined) {
+          const mainText = await page.evaluate(() => {
+            const main = document.querySelector('main')?.cloneNode(true) as HTMLElement
+            main.querySelectorAll('[data-identity]').forEach((node) => node.remove())
+            return main.textContent ?? ''
+          })
+          expect(found.sticker === 1, 'sticker only when the engine data says turbo').toBe(/turbo/i.test(mainText))
+          if (entry.turbo) expect(found.sticker).toBe(1)
+        }
+      })
+    }
+  })
+}
+
+test.describe('shop tape interaction', () => {
+  test('card link and tape chip use pointer cursor', async ({ page }) => {
+    await page.goto('/browse?decade=1970')
+    const chip = page.getByRole('button', { name: /Remove filter/ }).first()
+    await expect(chip).toBeVisible()
+    expect(await chip.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer')
+    const card = page.locator('a.st-card').first()
+    expect(await card.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer')
+  })
+
+  test('tape chip is a 44px button that removes its filter', async ({ page }) => {
+    await page.goto('/browse?decade=1970')
+    const chip = page.getByRole('button', { name: 'Remove filter 1970s' })
+    const box = await chip.boundingBox()
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+    await chip.click()
+    await expect(page).not.toHaveURL(/decade=/)
+  })
+
+  test('cards lift on hover and stay still with reduced motion', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/browse')
+    const card = page.locator('a.st-card').first()
+    await card.hover()
+    await page.waitForTimeout(400)
+    expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe('matrix(1, 0, 0, 1, 0, -2)')
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mouse.move(0, 0)
+    await card.hover()
+    await page.waitForTimeout(100)
+    const reduced = await card.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return { transform: style.transform, duration: parseFloat(style.transitionDuration) }
+    })
+    expect(reduced.transform).toBe('none')
+    expect(reduced.duration).toBe(0)
+  })
+})

@@ -213,8 +213,9 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
     if (event.key === 'Escape') setSuggestOpen(false)
   }
 
+  // Active tape chips use the budget, so stickers only show while no filter chip is active.
   const stickers = new Map(
-    results
+    (selectedCount > 0 ? [] : results)
       .map((truck) => [truck.id, cardSticker({ rank: truck.rank })] as const)
       .filter((entry): entry is readonly [string, string] => entry[1] !== null)
       .slice(0, BROWSE_STICKERS),

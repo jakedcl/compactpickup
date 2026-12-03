@@ -79,7 +79,11 @@ export default function TruckDetail({
               <TapeTag variant="kicker">
                 {[truckModel.manufacturer.name, cleanText(truckModel.yearRange)].filter(Boolean).join(' · ')}
               </TapeTag>
-              {stamp ? <Stamp className="mr-1 mt-1 shrink-0">{stamp}</Stamp> : null}
+              {stamp ? (
+                <span className="hidden shrink-0 sm:block">
+                  <Stamp className="mr-1 mt-1">{stamp}</Stamp>
+                </span>
+              ) : null}
             </div>
             <h1 className="mt-3 font-ds-sans text-ds-h1 font-semibold tracking-tight text-ds-ink">
               {displayTitle}

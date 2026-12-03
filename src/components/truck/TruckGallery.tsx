@@ -112,7 +112,7 @@ export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
                 aria-current={thumbIndex === safeIndex}
                 className={dsCn(
                   'relative box-border h-[4.5rem] w-[5.25rem] shrink-0 overflow-hidden rounded-ds-md bg-ds-surface-soft',
-                  'border-2',
+                  'border-2 motion-safe:transition-colors motion-safe:duration-[var(--duration-ds-fast)]',
                   thumbIndex === safeIndex ? 'border-ds-ink' : 'border-transparent',
                   dsFocusRing,
                 )}

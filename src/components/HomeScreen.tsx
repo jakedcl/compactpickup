@@ -369,7 +369,7 @@ export default function HomeScreen({
               <h2 id="popular-trucks-heading" className="text-ds-h2 font-semibold tracking-tight">
                 Popular trucks
               </h2>
-              <Link href="/browse" className="min-h-11 shrink-0 text-ds-body text-ds-muted hover:text-ds-ink">
+              <Link href="/browse" className="st-link inline-flex min-h-11 shrink-0 items-center text-ds-body text-ds-muted hover:text-ds-ink">
                 Browse all →
               </Link>
             </div>
@@ -413,7 +413,7 @@ export default function HomeScreen({
             <h2 id="makers-heading" className="text-ds-h2 font-semibold tracking-tight">
               Shop by maker
             </h2>
-            <Link href="/browse" className="min-h-11 shrink-0 text-ds-body text-ds-muted hover:text-ds-ink">
+            <Link href="/browse" className="st-link inline-flex min-h-11 shrink-0 items-center text-ds-body text-ds-muted hover:text-ds-ink">
               All makers →
             </Link>
           </div>

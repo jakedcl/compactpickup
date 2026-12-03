@@ -26,6 +26,7 @@ export function Chip({
         "inline-flex min-h-11 items-center gap-1.5 rounded-ds-pill px-3.5 font-ds-sans text-ds-chip font-medium",
         dsFocusRing,
         dsMotionSafe,
+        "motion-safe:active:scale-[0.97]",
         variant === "selected"
           ? "bg-ds-accent-soft text-ds-accent border border-ds-accent/30"
           : "bg-ds-surface-soft text-ds-ink border border-ds-line hover:border-ds-muted",
