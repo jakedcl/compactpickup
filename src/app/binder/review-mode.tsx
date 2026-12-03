@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Button } from '@/components/ui/ds-index'
 import { binderApi, BinderApiError } from '@/app/binder/api'
 import { ModelCombobox } from '@/app/binder/model-combobox'
 import { FingerprintPanel, type FingerprintRunner } from '@/app/binder/fingerprint-queue'
@@ -486,12 +487,12 @@ export function ReviewMode({
   const toast = saves.retries.at(-1)?.error ?? null
 
   return (
-    <div ref={dialogRef} className="review-screen" role="dialog" aria-modal="true" aria-label="Review">
+    <div ref={dialogRef} className="review-screen font-ds-sans" role="dialog" aria-modal="true" aria-label="Review">
       <div className="review-main">
         <div className="review-top">
-          <button ref={closeRef} type="button" className="btn" onClick={() => void close()} disabled={closing}>
+          <Button ref={closeRef} type="button" variant="secondary" size="sm" onClick={() => void close()} disabled={closing}>
             {closing ? 'Saving' : 'Close'}
-          </button>
+          </Button>
           <p>{photo ? `${left} of ${session.total} remaining` : 'Review'}</p>
         </div>
         <div className="review-stage">
@@ -505,16 +506,17 @@ export function ReviewMode({
               {!photo && cursor && !loading ? (
                 <p className="binder-note is-bad" role="alert">
                   {listError ?? 'More photos did not load.'}{' '}
-                  <button
+                  <Button
                     type="button"
-                    className="btn"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       asked.current = null
                       onLoadMore()
                     }}
                   >
                     Try again
-                  </button>
+                  </Button>
                 </p>
               ) : null}
               {!photo && !cursor ? <p role="status">All caught up.</p> : null}
@@ -572,17 +574,19 @@ export function ReviewMode({
               <p className="review-label">Angle</p>
               <div className="review-grid review-angles" role="group" aria-label="Angle">
                 {PHOTO_ANGLES.map((value) => (
-                  <button
+                  <Button
                     key={value}
                     type="button"
-                    className={angle === value ? 'btn btn-accent' : 'btn'}
+                    variant={angle === value ? 'primary' : 'secondary'}
+                    size="sm"
+                    className="review-compact-btn w-full"
                     aria-pressed={angle === value}
                     aria-label={`${ANGLE_LABEL[value]} ${angleShortcut(value)}`}
                     onClick={() => setAngle(value)}
                   >
                     {ANGLE_SHORT[value]}
                     <span className="review-key">{angleShortcut(value)}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -590,28 +594,32 @@ export function ReviewMode({
               <p className="review-label">Facelift</p>
               {truckFaces.length > 0 ? (
                 <div className="review-grid review-faces" role="group" aria-label="Facelift">
-                  <button
+                  <Button
                     type="button"
-                    className={faceId === null ? 'btn btn-accent' : 'btn'}
+                    variant={faceId === null ? 'primary' : 'secondary'}
+                    size="sm"
+                    className="review-compact-btn w-full"
                     aria-pressed={faceId === null}
                     onClick={() => setFaceId(null)}
                   >
                     None
                     <span className="review-key">0</span>
-                  </button>
+                  </Button>
                   {truckFaces.map((face, index) => {
                     const shortcut = faceShortcut(index)
                     return (
-                      <button
+                      <Button
                         key={face.id}
                         type="button"
-                        className={faceId === face.id ? 'btn btn-accent' : 'btn'}
+                        variant={faceId === face.id ? 'primary' : 'secondary'}
+                        size="sm"
+                        className="review-compact-btn w-full"
                         aria-pressed={faceId === face.id}
                         onClick={() => setFaceId(face.id)}
                       >
                         {face.label}
                         {shortcut ? <span className="review-key">{shortcut}</span> : null}
-                      </button>
+                      </Button>
                     )
                   })}
                 </div>
@@ -623,45 +631,47 @@ export function ReviewMode({
               <p className="review-label">Decision</p>
               <div className="review-grid review-choices">
                 {canSuggestApprove ? (
-                  <button
+                  <Button
                     type="button"
-                    className="btn btn-accent"
+                    variant="primary"
+                    size="sm"
+                    className="review-compact-btn w-full"
                     onClick={() => void approveSuggested()}
                     disabled={truckBusy}
                   >
                     Approve as suggested
                     <span className="review-key">A</span>
-                  </button>
+                  </Button>
                 ) : (
-                  <button type="button" className="btn btn-accent" onClick={() => act('approved')} disabled={!photo.truckId}>
+                  <Button type="button" variant="primary" size="sm" className="review-compact-btn w-full" onClick={() => act('approved')} disabled={!photo.truckId}>
                     Approve
                     <span className="review-key">A</span>
-                  </button>
+                  </Button>
                 )}
                 {ai?.outcome === 'reject' && ai.rejectReason ? (
-                  <button type="button" className="btn" onClick={() => act('rejected')}>
+                  <Button type="button" variant="secondary" size="sm" className="review-compact-btn w-full" onClick={() => act('rejected')}>
                     {rejectReasonLabel(ai.rejectReason)}
                     <span className="review-key">R</span>
-                  </button>
+                  </Button>
                 ) : (
-                  <button type="button" className="btn" onClick={() => act('rejected')}>
+                  <Button type="button" variant="secondary" size="sm" className="review-compact-btn w-full" onClick={() => act('rejected')}>
                     Reject
                     <span className="review-key">R</span>
-                  </button>
+                  </Button>
                 )}
-                <button type="button" className="btn" onClick={skipPhoto}>
+                <Button type="button" variant="secondary" size="sm" className="review-compact-btn w-full" onClick={skipPhoto}>
                   Skip
                   <span className="review-key">S</span>
-                </button>
+                </Button>
               </div>
             </div>
             <div className="review-row">
               <p className="review-label">Fix</p>
               <div>
-                <button type="button" className="btn" onClick={undoLast} disabled={session.steps.length === 0}>
+                <Button type="button" variant="secondary" size="sm" className="review-compact-btn" onClick={undoLast} disabled={session.steps.length === 0}>
                   Undo
                   <span className="review-key">U</span>
-                </button>
+                </Button>
               </div>
             </div>
             {truckError ? (
@@ -675,9 +685,9 @@ export function ReviewMode({
           <p className="binder-note is-bad" role="alert">
             {toast}{' '}
             {saves.retries.length > 0 ? (
-              <button type="button" className="btn" onClick={saves.retryAll}>
+              <Button type="button" variant="secondary" size="sm" onClick={saves.retryAll}>
                 Retry {saves.retries.length}
-              </button>
+              </Button>
             ) : null}
           </p>
         ) : null}

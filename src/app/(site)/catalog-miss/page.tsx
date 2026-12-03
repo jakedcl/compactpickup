@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-import TapeBlank from '@/components/TapeBlank'
+import CatalogNotFound from '@/components/catalog/CatalogNotFound'
 
 export const metadata: Metadata = {
-  title: 'This tape is blank · Compact Pickup',
+  title: 'Page not found · Compact Pickup',
   description: 'That page is not in the catalog.',
   robots: { index: false, follow: false },
 }
 
 export default function CatalogMissPage() {
-  return <TapeBlank />
+  return <CatalogNotFound />
 }

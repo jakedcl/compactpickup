@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { FIND_SUGGESTION_TAP_SLOP_PX, pointerMovedBeyondTapSlop } from '@/lib/find-search-gesture'
 
 test('suggestion picks do not install a document-level click shield', () => {
-  const source = fs.readFileSync(path.join(process.cwd(), 'src/components/SearchSuggest.tsx'), 'utf8')
+  const source = fs.readFileSync(path.join(process.cwd(), 'src/components/CatalogSearchSuggest.tsx'), 'utf8')
   assert.doesNotMatch(source, /document\.addEventListener\(['"]click/)
 })
 
