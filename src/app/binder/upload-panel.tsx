@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { binderApi, BinderApiError } from '@/app/binder/api'
 import { fileForUpload } from '@/app/binder/shrink-photo'
 import type { ReviewTruck } from '@/lib/binder/review'
-import { Button, Panel } from '@/components/ui/ds-index'
 import { displayModelTitle } from '@/lib/makes'
 
 type Outcome = 'inserted' | 'duplicate'
@@ -80,9 +79,8 @@ export function UploadPanel({
   }
 
   return (
-    <Panel variant="outline" className="binder-upload">
     <form
-      className="binder-upload-form"
+      className="binder-upload"
       onSubmit={(event) => {
         event.preventDefault()
         void upload()
@@ -113,9 +111,9 @@ export function UploadPanel({
         disabled={busy || disabled}
         onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
       />
-      <Button type="submit" variant="primary" disabled={busy || disabled}>
+      <button type="submit" className="btn btn-accent" disabled={busy || disabled}>
         {busy ? 'Uploading' : 'Upload to pending'}
-      </Button>
+      </button>
       {files.length > 0 ? <p>{files.length} selected</p> : null}
       {error ? (
         <p className="binder-note is-bad" role="alert">
@@ -130,6 +128,5 @@ export function UploadPanel({
         </ul>
       ) : null}
     </form>
-    </Panel>
   )
 }

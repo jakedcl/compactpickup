@@ -1,12 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import SanityImage from '@/components/SanityImage'
-import { Button } from '@/components/ui/ds-index'
-import { dsCn } from '@/components/ui/ds-cn'
-import { dsFocusRing } from '@/components/ui/ds-focus'
 import { truckStillAlt } from '@/lib/imageAlt'
 import {
   ROUND,
@@ -17,12 +13,9 @@ import {
   type GameStill,
 } from '@/lib/gameDeck'
 import { displayModelTitle } from '@/lib/makes'
-import { prefersReducedMotion } from '@/lib/prefersReducedMotion'
-
-const shellClass = 'mx-auto w-full max-w-[860px] px-4 py-6 pb-10 md:py-8'
+import { prefersReducedMotion } from '@/lib/vhsSession'
 
 export default function NameThatTruck({ stills }: { stills: GameStill[] }) {
-  const router = useRouter()
   const deck = useMemo(() => stills.slice(0, ROUND), [stills])
   const [index, setIndex] = useState(0)
   const [score, setScore] = useState(0)
@@ -136,20 +129,10 @@ export default function NameThatTruck({ stills }: { stills: GameStill[] }) {
 
   if (deck.length < 4) {
     return (
-      <section className={shellClass} aria-labelledby="game-title">
-        <p id="game-title" className="font-ds-mono text-ds-meta uppercase tracking-wide text-ds-muted">
-          Name that truck
-        </p>
-        <p className="mt-2 text-ds-body text-ds-muted">Not enough stills to deal a round.</p>
-        <Link
-          href="/"
-          className={dsCn(
-            'mt-4 inline-flex min-h-11 items-center justify-center rounded-ds-md border border-ds-line bg-ds-surface px-4 text-ds-body font-medium',
-            dsFocusRing,
-          )}
-        >
-          Back home
-        </Link>
+      <section className="game-page">
+        <p className="kicker">Name that truck</p>
+        <p className="state">Not enough stills to deal a round.</p>
+        <Link href="/" className="btn">Back home</Link>
       </section>
     )
   }
@@ -161,68 +144,37 @@ export default function NameThatTruck({ stills }: { stills: GameStill[] }) {
 
   if (phase === 'done') {
     return (
-      <section className={dsCn(shellClass, 'flex min-h-[calc(100vh-120px)] flex-col justify-center')} aria-labelledby="game-score">
-        <p className="font-ds-mono text-ds-meta uppercase tracking-wide text-ds-muted">Round over</p>
-        <h2 id="game-score" className="mt-2 text-ds-display font-semibold tracking-tight">
-          {score} / {deck.length}
-        </h2>
-        <p className="mt-2 text-ds-body text-ds-muted">
-          {score === deck.length
-            ? 'Named every truck.'
-            : `You named ${score} ${score === 1 ? 'truck' : 'trucks'}.`}
-        </p>
-        <dl className="mt-6 flex flex-wrap gap-3">
-          <div className="min-w-[120px] rounded-ds-md border border-ds-line bg-ds-surface-soft px-4 py-3">
-            <dt className="font-ds-mono text-ds-meta font-medium uppercase tracking-wide text-ds-muted">Best streak</dt>
-            <dd className="mt-1 text-ds-h1 font-semibold tabular-nums">{best}</dd>
-          </div>
-          <div className="min-w-[120px] rounded-ds-md border border-ds-line bg-ds-surface-soft px-4 py-3">
-            <dt className="font-ds-mono text-ds-meta font-medium uppercase tracking-wide text-ds-muted">This round</dt>
-            <dd className="mt-1 text-ds-h1 font-semibold tabular-nums">{roundBest}</dd>
-          </div>
+      <section className="game-page" aria-labelledby="game-score">
+        <p className="kicker">Round over</p>
+        <h2 id="game-score" className="display">{score} / {deck.length}</h2>
+        <p className="lede">{score === deck.length ? 'A clean reel.' : `You named ${score} ${score === 1 ? 'truck' : 'trucks'}.`}</p>
+        <dl className="game-stats">
+          <div><dt>Best streak</dt><dd>{best}</dd></div>
+          <div><dt>This round</dt><dd>{roundBest}</dd></div>
         </dl>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Button type="button" onClick={replay}>
-            Play again
-          </Button>
-          <Button type="button" variant="secondary" onClick={() => router.push('/')}>
-            Exit
-          </Button>
+        <div className="quiz-actions">
+          <button type="button" className="btn btn-accent" onClick={replay}>Play again</button>
+          <Link href="/" className="btn">Exit</Link>
         </div>
       </section>
     )
   }
 
   return (
-    <section className={shellClass} aria-label="Name that truck">
-      <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 font-ds-mono text-ds-meta uppercase tracking-wide text-ds-muted">
+    <section className="game-page" aria-label="Name that truck">
+      <div className="game-hud">
         <span>Q {index + 1} / {deck.length}</span>
         <span>Score {score}</span>
         <span>Streak {streak}</span>
         <span>Best {best}</span>
         <span>{timeLeft}s</span>
       </div>
-      <div className="mb-4 flex gap-1" aria-hidden="true">
+      <div className="game-progress" aria-hidden="true">
         {deck.map((item, itemIndex) => (
-          <span
-            key={item.asset?._ref ?? itemIndex}
-            className={dsCn(
-              'h-1.5 flex-1 rounded-ds-pill bg-ds-line',
-              itemIndex < index && 'bg-ds-accent',
-              itemIndex === index && 'bg-ds-ink',
-            )}
-          />
+          <span key={item.asset?._ref ?? itemIndex} className={itemIndex < index ? 'is-done' : itemIndex === index ? 'is-now' : ''} />
         ))}
       </div>
-      <div
-        className={dsCn(
-          'relative mb-4 w-full overflow-hidden rounded-ds-md border border-ds-line bg-ds-ink',
-          'h-[min(32vh,240px)] min-h-[168px] md:h-[min(42vh,420px)]',
-          flash === 'right' && 'ring-4 ring-ds-success',
-          flash === 'wrong' && 'ring-4 ring-ds-danger',
-          flash && motion && 'motion-safe:animate-pulse',
-        )}
-      >
+      <div className={`game-still${flash ? ` is-${flash}${motion ? ' is-motion' : ''}` : ''}`}>
         {still?.asset?._ref ? (
           <SanityImage
             image={still}
@@ -231,11 +183,11 @@ export default function NameThatTruck({ stills }: { stills: GameStill[] }) {
             fill
             cropRatio={0.625}
             eager
-            className="object-cover"
+            className="sanity-cover"
           />
         ) : null}
       </div>
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+      <div className="game-choices">
         {choices.map((choice, choiceIndex) => {
           const right = phase === 'reveal' && choice === correct
           const wrong = phase === 'reveal' && choice === selected && choice !== correct
@@ -244,57 +196,26 @@ export default function NameThatTruck({ stills }: { stills: GameStill[] }) {
             <button
               key={choice}
               type="button"
-              className={dsCn(
-                'flex min-h-14 w-full items-center gap-3 rounded-ds-md border border-ds-line bg-ds-surface px-3 text-left text-ds-body font-medium text-ds-ink',
-                dsFocusRing,
-                'hover:bg-ds-surface-soft disabled:cursor-default',
-                right && 'border-ds-success bg-ds-success-soft',
-                wrong && 'border-ds-danger bg-ds-danger-soft',
-                dim && 'opacity-45',
-              )}
+              className={`game-choice${right ? ' is-right' : ''}${wrong ? ' is-wrong' : ''}${dim ? ' is-dim' : ''}`}
               onClick={() => finishAnswer(choice)}
               disabled={phase !== 'play'}
             >
-              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-ds-sm border border-ds-line bg-ds-surface-soft font-ds-mono text-ds-meta">
-                {choiceIndex + 1}
-              </span>
-              <span className="min-w-0 flex-1 break-words">{choice}</span>
+              <span className="game-key">{choiceIndex + 1}</span>
+              {choice}
             </button>
           )
         })}
       </div>
       {phase === 'reveal' ? (
-        <div
-          className="mt-6 rounded-ds-md border border-ds-line bg-ds-surface-soft p-4 md:p-5"
-          role="status"
-        >
-          <p
-            className={dsCn(
-              'font-ds-mono text-ds-meta font-medium uppercase tracking-wide',
-              hit ? 'text-ds-success' : 'text-ds-danger',
-            )}
-          >
+        <div className="game-reveal" role="status">
+          <p className={hit ? 'quiz-note is-right' : 'quiz-note is-wrong'}>
             {hit ? 'Correct' : selected == null ? "Time's up" : 'Not that one'}
           </p>
-          <h2 className="mt-2 text-ds-h2 font-semibold tracking-tight">
-            {still ? displayModelTitle(still.manufacturerName, still.truckTitle) : ''}
-          </h2>
-          {years ? <p className="mt-1 font-ds-mono text-ds-meta text-ds-muted">{years}</p> : null}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {truckHref ? (
-              <Link
-                href={truckHref}
-                className={dsCn(
-                  'inline-flex min-h-11 items-center justify-center rounded-ds-md border border-ds-line bg-ds-surface px-4 text-ds-body font-medium hover:bg-ds-surface-soft',
-                  dsFocusRing,
-                )}
-              >
-                See truck page
-              </Link>
-            ) : null}
-            <Button type="button" onClick={goNext}>
-              Next
-            </Button>
+          <h2 className="game-reveal-title">{still ? displayModelTitle(still.manufacturerName, still.truckTitle) : ''}</h2>
+          {years ? <p className="game-years">{years}</p> : null}
+          <div className="quiz-actions">
+            {truckHref ? <Link href={truckHref} className="btn">See more</Link> : null}
+            <button type="button" className="btn btn-accent" onClick={goNext}>Next</button>
           </div>
         </div>
       ) : null}

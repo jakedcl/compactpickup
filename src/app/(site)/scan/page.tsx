@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { CatalogPageHeader, CatalogPageShell } from '@/components/catalog/CatalogPageShell'
+import PageHeader from '@/components/ui/PageHeader'
 import { getCatalog } from '@/lib/getCatalog'
 import { toScanTruck, type ScanCatalogTruck } from '@/lib/binder/scan-types'
 import { buildShareMetadata } from '@/lib/metadata'
@@ -28,9 +28,11 @@ export default async function ScanPage() {
     catalogStatus = 'error'
   }
   return (
-    <CatalogPageShell narrow>
-      <CatalogPageHeader title="Scanner: Find that truck model" />
-      <ScannerSlot trucks={trucks} catalogStatus={catalogStatus} />
-    </CatalogPageShell>
+    <main className="screen">
+      <div className="wrap narrow">
+        <PageHeader kicker="Scanner: Find that truck model" />
+        <ScannerSlot trucks={trucks} catalogStatus={catalogStatus} />
+      </div>
+    </main>
   )
 }

@@ -1,5 +1,3 @@
-import { Chip } from '@/components/ui/ds-index'
-
 export type ScanMode = 'own' | 'demo'
 
 /** Switches between scanning the visitor's own photo and the built-in demo samples. */
@@ -17,20 +15,20 @@ export default function ScanModeTabs({
     { id: 'demo', label: 'Demo' },
   ]
   return (
-    <div className="mb-4 grid grid-cols-2 gap-2" role="tablist" aria-label="Scanner mode">
+    <div className="scan-tabs" role="tablist" aria-label="Scanner mode">
       {tabs.map((tab) => (
-        <Chip
+        <button
           key={tab.id}
-          id={`scan-tab-${tab.id}`}
+          type="button"
           role="tab"
+          id={`scan-tab-${tab.id}`}
           aria-selected={mode === tab.id}
-          variant={mode === tab.id ? 'selected' : 'default'}
+          className={`scan-tab${mode === tab.id ? ' is-active' : ''}`}
           disabled={disabled}
-          className="w-full justify-center"
           onClick={() => onChange(tab.id)}
         >
           {tab.label}
-        </Chip>
+        </button>
       ))}
     </div>
   )

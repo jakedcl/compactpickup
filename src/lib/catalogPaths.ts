@@ -9,7 +9,6 @@ const ROOT_ROUTES = new Set([
   'binder',
   'api',
   'catalog-miss',
-  'styleguide',
 ])
 
 const CACHE_MS = 60 * 60 * 1000

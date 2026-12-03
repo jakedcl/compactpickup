@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { Button } from '@/components/ui/ds-index'
 import { defaultSaveVisitorPhotoDeps, saveVisitorPhoto } from '@/lib/scan/visitor-save-photo'
 
 export default function ScanSavePhotoButton({
@@ -23,8 +22,13 @@ export default function ScanSavePhotoButton({
   }
 
   return (
-    <Button type="button" variant="secondary" fullWidth disabled={disabled || busy} onClick={() => void onClick()}>
+    <button
+      type="button"
+      className="scan-save-photo"
+      disabled={disabled || busy}
+      onClick={() => void onClick()}
+    >
       {busy ? 'Saving…' : 'Save photo'}
-    </Button>
+    </button>
   )
 }

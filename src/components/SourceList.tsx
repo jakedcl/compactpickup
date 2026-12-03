@@ -1,35 +1,27 @@
-import { formatSourceLabel } from '@/lib/sourceLabel'
-import { cleanSources } from '@/lib/truckDisplay'
-import { dsCn } from '@/components/ui/ds-cn'
-import { dsFocusRing } from '@/components/ui/ds-focus'
+import SectionHeading from '@/components/ui/SectionHeading'
+import {cleanSources} from '@/lib/truckDisplay'
 
-export default function SourceList({ sources }: { sources?: Array<string | null> | null }) {
+function sourceLabel(url: string): string {
+  try {
+    const parsed = new URL(url)
+    const path = parsed.pathname === '/' ? '' : parsed.pathname
+    return `${parsed.host.replace(/^www\./, '')}${path}`
+  } catch {
+    return url
+  }
+}
+
+export default function SourceList({sources}: {sources?: Array<string | null> | null}) {
   const urls = cleanSources(sources)
   if (!urls.length) return null
 
   return (
-    <section className="space-y-3">
-      <h2 className="font-ds-sans text-ds-h2 font-semibold tracking-tight text-ds-ink">Sources</h2>
-      <ul className="divide-y divide-ds-line border-y border-ds-line">
-        {urls.map((url, index) => (
+    <section className="section">
+      <SectionHeading title="Sources" />
+      <ul className="link-list source-list">
+        {urls.map((url) => (
           <li key={url}>
-            <a
-              href={url}
-              target="_blank"
-              rel="noreferrer"
-              className={dsCn(
-                'flex min-h-11 items-center gap-2.5 py-2.5 text-ds-body text-ds-ink hover:text-ds-accent break-words',
-                dsFocusRing,
-              )}
-            >
-              <span
-                className="flex h-[1.375rem] w-[1.375rem] shrink-0 items-center justify-center rounded-ds-sm bg-ds-surface-soft font-ds-sans text-ds-meta font-semibold text-ds-muted"
-                aria-hidden
-              >
-                {index + 1}
-              </span>
-              <span>{formatSourceLabel(url)}</span>
-            </a>
+            <a href={url} target="_blank" rel="noreferrer">{sourceLabel(url)}</a>
           </li>
         ))}
       </ul>

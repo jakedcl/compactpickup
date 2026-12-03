@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Button } from '@/components/ui/ds-index'
 import { binderApi, BinderApiError } from '@/app/binder/api'
 import type { ClipProgress } from '@/lib/clip/browser'
 import { photoImagePath } from '@/lib/binder/review'
@@ -231,12 +230,12 @@ export function FingerprintPanel({
           </span>
         </p>
         <div className="fp-strip-actions">
-          <Button type="button" variant="secondary" size="sm" onClick={() => runner.retry()} disabled={counts.failed === 0}>
+          <button type="button" className="btn" onClick={() => runner.retry()} disabled={counts.failed === 0}>
             Retry
-          </Button>
-          <Button type="button" variant="secondary" size="sm" onClick={() => void catchUp()} disabled={catching} aria-label="Finish missing fingerprints">
+          </button>
+          <button type="button" className="btn" onClick={() => void catchUp()} disabled={catching} aria-label="Finish missing fingerprints">
             {catching ? 'Looking' : 'Finish'}
-          </Button>
+          </button>
         </div>
         {failed?.error ? <p className="fp-strip">{failed.error}</p> : null}
         {note ? <p className="fp-strip">{note}</p> : null}
@@ -246,7 +245,7 @@ export function FingerprintPanel({
 
   return (
     <aside className={open ? 'fp-panel is-open' : 'fp-panel'} aria-label="Fingerprints">
-      <Button type="button" variant="ghost" fullWidth className="fp-toggle !justify-between" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button type="button" className="fp-toggle btn" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <span>
           Fingerprints
           <span className="review-key">
@@ -254,7 +253,7 @@ export function FingerprintPanel({
             {modelLine ? ` · ${modelLine}` : ''}
           </span>
         </span>
-      </Button>
+      </button>
       <div className="fp-body">
         {modelLine ? <p role="status">{modelLine}. This download happens once.</p> : null}
         <p>
@@ -281,12 +280,12 @@ export function FingerprintPanel({
         ) : null}
         {note ? <p role="status">{note}</p> : null}
         <div className="binder-detail-actions">
-          <Button type="button" variant="secondary" size="sm" onClick={() => runner.retry()} disabled={counts.failed === 0}>
+          <button type="button" className="btn" onClick={() => runner.retry()} disabled={counts.failed === 0}>
             Retry failed
-          </Button>
-          <Button type="button" variant="secondary" size="sm" onClick={() => void catchUp()} disabled={catching}>
+          </button>
+          <button type="button" className="btn" onClick={() => void catchUp()} disabled={catching}>
             {catching ? 'Looking' : 'Finish missing fingerprints'}
-          </Button>
+          </button>
         </div>
       </div>
     </aside>

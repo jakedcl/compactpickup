@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { CatalogPageHeader } from '@/components/catalog/CatalogPageShell'
+import PageHeader from '@/components/ui/PageHeader'
 import { BinderDashboard } from '@/app/binder/dashboard-client'
 import { LoginForm } from '@/app/binder/login-form'
 import { BinderShell } from '@/app/binder/shell'
@@ -17,7 +17,7 @@ export default async function BinderPage() {
   if (!session) {
     return (
       <BinderShell>
-        <CatalogPageHeader
+        <PageHeader
           kicker="Binder"
           title="Photo library"
           lede="Sign in with the admin email. A one-time code arrives by email."
@@ -36,7 +36,7 @@ export default async function BinderPage() {
 
   return (
     <BinderShell wide>
-      <CatalogPageHeader
+      <PageHeader
         kicker="Binder"
         title="Photo library"
         lede={`Signed in as ${session.email}. Nothing matches until you approve it.`}
