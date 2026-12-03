@@ -51,16 +51,16 @@ export default function TruckDetail({
       <TruckJsonLd truck={truckModel} manufacturerSlug={manufacturerSlug} modelSlug={modelSlug} />
 
       <div className="mx-auto w-full max-w-[77.5rem] px-4 pb-12 md:px-8">
-        <nav className="py-4 text-ds-chip text-ds-muted" aria-label="Breadcrumb">
+        <nav className="py-1 text-ds-chip text-ds-muted" aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>
-              <Link href="/browse" className="hover:text-ds-ink">
+              <Link href="/browse" className="inline-flex min-h-11 min-w-11 items-center hover:text-ds-ink">
                 Browse
               </Link>
             </li>
             <li aria-hidden>/</li>
             <li>
-              <Link href={`/${manufacturerSlug}`} className="hover:text-ds-ink">
+              <Link href={`/${manufacturerSlug}`} className="inline-flex min-h-11 min-w-11 items-center hover:text-ds-ink">
                 {truckModel.manufacturer.name}
               </Link>
             </li>

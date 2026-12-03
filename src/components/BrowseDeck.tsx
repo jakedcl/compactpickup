@@ -302,7 +302,7 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
             />
           </div>
 
-          <Button type="button" variant="secondary" size="sm" className="md:hidden" onClick={() => setSheet(true)}>
+          <Button type="button" variant="secondary" size="md" className="md:hidden" onClick={() => setSheet(true)}>
             {selectedCount ? `Filters · ${selectedCount}` : 'Filters'}
           </Button>
 

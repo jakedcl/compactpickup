@@ -37,13 +37,13 @@ export default function SiteFooter() {
           </div>
           <div>
             <p className="text-ds-meta font-medium uppercase tracking-wide text-ds-muted">Explore</p>
-            <nav className="mt-3 flex flex-wrap gap-x-4 gap-y-2" aria-label="Footer">
+            <nav className="mt-1 flex flex-wrap gap-x-4" aria-label="Footer">
               {FOOTER_NAV.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={dsCn(
-                    'text-ds-body text-ds-ink hover:text-ds-accent',
+                    'inline-flex min-h-11 min-w-11 items-center justify-center text-ds-body text-ds-ink hover:text-ds-accent',
                     dsFocusRing,
                     'rounded-ds-sm',
                   )}
