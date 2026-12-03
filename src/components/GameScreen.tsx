@@ -1,11 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import NameThatTruck from '@/components/NameThatTruck'
+import { Button } from '@/components/ui/ds-index'
 import type { GameStill } from '@/lib/gameDeck'
-import '@/components/home-game.css'
 
 export default function GameScreen({
   stills,
@@ -32,28 +31,34 @@ export default function GameScreen({
 
   if (retrying) {
     return (
-      <main className="game-page">
+      <main className="mx-auto w-full max-w-[860px] px-4 py-10 font-ds-sans text-ds-body text-ds-ink">
         <h1 className="sr-only">Name that truck</h1>
-        <p className="state">Loading the round...</p>
+        <p className="text-ds-muted">Loading the round…</p>
       </main>
     )
   }
 
   if (status === 'error') {
     return (
-      <main className="game-page">
+      <main className="mx-auto w-full max-w-[860px] px-4 py-10 font-ds-sans text-ds-body text-ds-ink">
         <h1 className="sr-only">Name that truck</h1>
-        <p className="state" role="alert">Signal lost. Could not load the stills.</p>
-        <div className="quiz-actions">
-          <button type="button" className="btn btn-accent" onClick={retry}>Try again</button>
-          <Link href="/" className="btn">Exit</Link>
+        <p className="text-ds-danger" role="alert">
+          Could not load the stills.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button type="button" onClick={retry}>
+            Try again
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => router.push('/')}>
+            Exit
+          </Button>
         </div>
       </main>
     )
   }
 
   return (
-    <main>
+    <main className="font-ds-sans text-ds-ink">
       <h1 className="sr-only">Name that truck</h1>
       <NameThatTruck stills={stills} />
     </main>

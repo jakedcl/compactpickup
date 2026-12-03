@@ -1,6 +1,6 @@
 # Compact Pickup
 
-A catalog of compact and mid-size pickup trucks sold in the U.S., styled like an old VHS recording. It started as a React class project and grew into a full Next.js app with a CMS.
+A catalog of compact and mid-size pickup trucks sold in the U.S. It started as a React class project and grew into a full Next.js app with a CMS. The public UI uses a Marketplace design system: tokens in `src/styles/tokens.css`, UI primitives in `src/components/ui/` (import via `@/components/ui/ds-index`), Geist typography, and a light catalog layout, with a small Shop Tape identity on top (yellow masking tape, blue die-cut stickers and a stamp; see [docs/internal/shop-tape/README.md](docs/internal/shop-tape/README.md)). Preview every primitive at `/styleguide` (noindex, not in the sitemap).
 
 Live at [compactpickup.com](https://compactpickup.com).
 
@@ -19,7 +19,7 @@ Deep detail, accuracy, and how to change the model: **[docs/scanner.md](docs/sca
 
 ## What it does
 
-- The **home page** opens with optional VHS boot animation, then brand logos, a **search** field (suggestions plus **Search** to `/browse`), a **Scan a truck** button, and an auto-advancing **truck slideshow** (still every four seconds).
+- The **home page** is search-first: a hero **search** field (suggestions plus **Search** to `/browse`), a featured **truck slideshow**, decade and maker entry points, **Scan a truck**, and **Make it a game**.
 - `/[manufacturer]` lists a maker's trucks and `/[manufacturer]/[model]` shows a single model.
 - `/timeline` walks through the models by year.
 - `/browse` lets you search and filter trucks by year, drivetrain, engine and market.
@@ -87,7 +87,7 @@ npm run fix:makes                           # fix truck makes in Sanity (needs S
 
 To work on content locally, use the site at `/studio` (`npm run dev`) or run `npm run studio:dev` for a standalone dev server.
 
-Checks: `npm run typecheck`, `npm run lint`, `npm run test:binder` (binder, scanner and crop unit tests), `npm run test:review-fit` (Playwright layout test of the review screen), and `npm run build`. To re-run the scanner accuracy eval, see `scripts/scanner-eval/` and [docs/scanner.md](docs/scanner.md#re-running-the-eval).
+Checks: `npm run typecheck`, `npm run lint`, `npm run test:binder` (binder, scanner and crop unit tests), `npm run test:public` (production build + Playwright smoke and screenshots for public routes), `npm run test:review-fit` (Playwright layout test of the review screen), and `npm run build`. To re-run the scanner accuracy eval, see `scripts/scanner-eval/` and [docs/scanner.md](docs/scanner.md#re-running-the-eval).
 
 ## Layout
 
