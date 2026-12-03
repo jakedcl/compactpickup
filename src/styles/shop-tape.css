@@ -1,0 +1,138 @@
+/*
+ * Shop Tape: masking tape (the only yellow), blue die-cut stickers and a blue rubber stamp.
+ * Driven by TapeTag / TapePins / DataSticker / Stamp in src/components/ui/. Textures are small inline SVG, no image files.
+ * Only these elements may rotate (max 8deg). Rotation is transform-only, so there is no layout shift.
+ */
+:root {
+  --st-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --st-speckle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='s'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 0 0 0 2.6'/></filter><rect width='100%' height='100%' filter='url(%23s)'/></svg>");
+  --st-tape-bg: rgb(255 222 64 / 0.86);
+  --st-clip-a: polygon(1.6% 0%,0.8% 10%,3.3% 20%,0.4% 30%,2.7% 40%,1.8% 50%,0.3% 60%,2.5% 70%,0.2% 80%,2.2% 90%,0.3% 100%,99.5% 100%,97.9% 90%,95.9% 80%,99.4% 70%,98.9% 60%,96.9% 50%,95.3% 40%,97.1% 30%,98% 20%,95.1% 10%,99.8% 0%);
+  --st-clip-b: polygon(1.8% 0%,2.2% 10%,3.7% 20%,1.9% 30%,2% 40%,2.3% 50%,0.7% 60%,2% 70%,2.5% 80%,3.2% 90%,0.4% 100%,98.8% 100%,99.6% 90%,96.8% 80%,97.2% 70%,99.8% 60%,96.1% 50%,96.1% 40%,97.4% 30%,97.5% 20%,99.4% 10%,99.9% 0%);
+  --st-clip-c: polygon(2.5% 0%,3% 12.5%,3.2% 25%,3.8% 37.5%,3% 50%,3.7% 62.5%,0.1% 75%,1.9% 87.5%,3.8% 100%,97.4% 100%,96.4% 87.5%,99.5% 75%,98.1% 62.5%,99% 50%,97.8% 37.5%,97.7% 25%,99.9% 12.5%,99.1% 0%);
+}
+
+/* ---- Tape: kicker, year tag, active filter chip, current-nav strip ---- */
+.st-tape {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  min-height: 24px;
+  padding: 0 14px;
+  font-family: var(--font-ds-tape);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-ds-tape-ink);
+  background-color: var(--st-tape-bg);
+  background-image: var(--st-grain);
+  background-blend-mode: multiply;
+  clip-path: var(--st-clip-a);
+  transform: rotate(-1.2deg);
+}
+.st-tape[data-shape="b"] { clip-path: var(--st-clip-b); }
+.st-tape[data-shape="c"] { clip-path: var(--st-clip-c); }
+.st-tape--kicker { font-size: 13px; padding: 5px 16px; letter-spacing: 0.1em; }
+.st-tape--chip { padding: 4px 14px; }
+/* Year tag on the top-left corner of a card photo, hanging 6px off the edge. Parent must be position: relative. */
+.st-tape--corner {
+  position: absolute;
+  top: 10px;
+  left: -6px;
+  z-index: 3;
+  transform: rotate(-3deg);
+  pointer-events: none;
+  transition: transform var(--duration-ds-base) var(--ease-ds-out);
+}
+/* Current-nav strip: a 9px piece of tape under the link label. Parent must be position: relative. */
+.st-tape--nav {
+  position: absolute;
+  inset: auto 6px 4px 6px;
+  height: 9px;
+  min-height: 0;
+  padding: 0;
+  z-index: 0;
+  transform: rotate(-1.5deg);
+  pointer-events: none;
+}
+
+/* ---- Pins: two strips on a photo's top corners (parent: position: relative) ---- */
+.st-pins { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.st-pins > i {
+  position: absolute;
+  top: -10px;
+  width: min(110px, 28%);
+  height: 24px;
+  background-color: var(--st-tape-bg);
+  background-image: var(--st-grain);
+  background-blend-mode: multiply;
+  clip-path: var(--st-clip-a);
+}
+.st-pins > i:first-child { left: 8%; transform: rotate(-5deg); }
+.st-pins > i:last-child { right: 8%; transform: rotate(4deg); clip-path: var(--st-clip-b); }
+
+/* ---- Sticker: blue pill with a white die-cut border (parent: position: relative) ---- */
+.st-sticker {
+  position: absolute;
+  z-index: 3;
+  top: -10px;
+  right: -8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 3px solid var(--color-ds-surface);
+  background: var(--color-ds-stamp);
+  color: var(--color-ds-on-stamp);
+  font-family: var(--font-ds-tape);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-ds-sticker);
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+.st-sticker--inset { top: auto; right: 12px; bottom: 12px; }
+@media (max-width: 799px) { .st-sticker { transform: rotate(8deg) scale(0.9); } }
+
+/* ---- Stamp: double-ruled blue label with a speckle mask. Decorative; repeats data shown elsewhere. ---- */
+.st-stamp {
+  display: inline-block;
+  font-family: var(--font-ds-tape);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-ds-stamp);
+  border: 2px solid var(--color-ds-stamp);
+  outline: 1px solid var(--color-ds-stamp);
+  outline-offset: 2px;
+  padding: 5px 10px;
+  transform: rotate(-4deg);
+  -webkit-mask-image: var(--st-speckle);
+  mask-image: var(--st-speckle);
+  pointer-events: none;
+}
+
+/* ---- Print-border photo (Home featured photo): white border, -1deg, soft shadow ---- */
+.st-print {
+  border: 8px solid var(--color-ds-surface);
+  box-shadow: var(--shadow-ds-pop);
+  transform: rotate(-1deg);
+}
+
+/* ---- Interaction (hover devices, motion allowed) ---- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .st-card { transition: transform var(--duration-ds-base) var(--ease-ds-out); }
+  .st-card:hover { transform: translateY(-2px); }
+  .st-card:active { transform: scale(0.985); }
+  .st-card:hover .st-tape--corner { transform: rotate(-1.5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-tape, .st-sticker, .st-stamp, .st-pins > i, .st-card { transition: none !important; }
+}

@@ -85,10 +85,11 @@ export default function StyleguideClient() {
           ["forms", "Field & search"],
           ["overlays", "Overlays"],
           ["data", "Table & skeleton"],
+          ["/styleguide/shop-tape", "Shop Tape"],
         ].map(([href, label]) => (
           <a
             key={href}
-            href={`#${href}`}
+            href={href.startsWith("/") ? href : `#${href}`}
             className="inline-flex min-h-11 items-center rounded-ds-pill border border-ds-line bg-ds-surface-soft px-3 text-ds-chip font-medium text-ds-ink hover:border-ds-muted"
           >
             {label}

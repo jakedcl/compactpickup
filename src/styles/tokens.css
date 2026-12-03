@@ -15,9 +15,18 @@
   --color-ds-success: #067647;
   --color-ds-success-soft: #ecfdf3;
 
+  /* Shop Tape identity: yellow is masking tape only, blue #0033cc is sticker/stamp ink only. */
+  --color-ds-tape: #ffe14a;
+  --color-ds-tape-ink: #161300;
+  --color-ds-stamp: #0033cc;
+  --color-ds-on-stamp: #ffffff;
+  --shadow-ds-sticker: 0 2px 5px rgb(0 0 0 / 0.25);
+
   /* Typography (Geist wired via next/font CSS variables on <body>) */
   --font-ds-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-ds-mono: var(--font-geist-mono), ui-monospace, monospace;
+  /* Tape, stamp and sticker labels. Geist Mono; --font-vcr is only defined if VCR OSD Mono is opted in (see docs/internal/shop-tape/README.md). */
+  --font-ds-tape: var(--font-vcr, var(--font-geist-mono)), ui-monospace, monospace;
 
   --text-ds-display: 3.75rem;
   --text-ds-display--line-height: 1.1;
@@ -85,4 +94,7 @@
   --ds-color-accent: #2f5bff;
   --ds-color-accent-soft: #eef2ff;
   --ds-color-highlight: #fff3b0;
+  --ds-color-tape: #ffe14a;
+  --ds-color-tape-ink: #161300;
+  --ds-color-stamp: #0033cc;
 }
