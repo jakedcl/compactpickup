@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import SanityImage from '@/components/SanityImage'
-import { Badge, Card } from '@/components/ui/ds-index'
+import { Badge, Card, DataSticker, TapeTag, type TapeShape } from '@/components/ui/ds-index'
 import type { CatalogTruck } from '@/lib/catalog'
 
 const CARD_SIZES = '(max-width: 640px) 46vw, 280px'
@@ -9,16 +9,30 @@ export function CatalogTruckCard({
   truck,
   priority,
   featured,
+  tape,
+  tapeShape,
+  sticker,
 }: {
   truck: CatalogTruck
   priority?: boolean
   featured?: boolean
+  /** Year tape on the photo corner (Home only). Text from tapeYears(). */
+  tape?: string | null
+  tapeShape?: TapeShape
+  /** Blue sticker text from cardSticker(). Callers enforce the per-page budget. */
+  sticker?: string | null
 }) {
   return (
     <Link
       href={truck.href}
-      className="group block h-full font-ds-sans text-ds-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent"
+      className="st-card group relative block h-full font-ds-sans text-ds-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent"
     >
+      {tape ? (
+        <TapeTag variant="corner" shape={tapeShape} hidden>
+          {tape}
+        </TapeTag>
+      ) : null}
+      {sticker ? <DataSticker>{sticker}</DataSticker> : null}
       <Card padding="none" elevation="card" className="h-full motion-safe:transition-shadow group-hover:shadow-ds-pop">
         <div className="relative aspect-[4/3] overflow-hidden bg-ds-surface-soft">
           {featured ? (

@@ -9,12 +9,13 @@ import { CatalogSearchSuggestOptions, SearchGlyph, suggestionPressing } from '@/
 import { SearchScanLink } from '@/components/SearchScanLink'
 import type { HomeManufacturer } from '@/lib/getContent'
 import {
-  Badge,
   Button,
   Chip,
   Panel,
   SearchBox,
   Skeleton,
+  TapePins,
+  TapeTag,
   buttonClassName,
 } from '@/components/ui/ds-index'
 import {
@@ -28,12 +29,17 @@ import {
   type SearchSuggestion,
 } from '@/lib/catalog'
 import { filterEligibleStills, randomShuffle, type GameStill } from '@/lib/gameDeck'
-import { catalogYearSpan, homeQuickChips, makerTruckCounts, popularCatalogTrucks } from '@/lib/home-hero'
+import { homeQuickChips, makerTruckCounts, popularCatalogTrucks } from '@/lib/home-hero'
 import { HOME_SLIDE_MS } from '@/lib/homeSlideshow'
 import { truckStillAlt } from '@/lib/imageAlt'
 import { modelTitle } from '@/lib/makes'
 import { scrollMobileFindFieldToTop } from '@/lib/find-search-focus'
+import { cardSticker, tapeYears } from '@/lib/shopTape'
 import { prefersReducedMotion } from '@/lib/prefersReducedMotion'
+
+/** Identity budget for Home: 2 year tapes, 2 stickers (docs/internal/shop-tape/README.md). */
+const HOME_TAPES = 2
+const HOME_STICKERS = 2
 
 function FeaturedSlideshow({
   stills,
@@ -61,9 +67,10 @@ function FeaturedSlideshow({
       ) : status === 'loading' ? (
         <Skeleton className="aspect-[16/10] w-full max-w-3xl rounded-ds-lg" />
       ) : slide?.asset?._ref && slide.manufacturerSlug && slide.truckSlug ? (
+        <TapePins className="st-print mx-auto max-w-3xl rounded-ds-sm bg-ds-surface">
         <Link
           href={`/${slide.manufacturerSlug}/${slide.truckSlug}`}
-          className="group relative mx-auto block max-w-3xl overflow-hidden rounded-ds-lg border border-ds-line bg-ds-surface-soft shadow-ds-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent"
+          className="group relative block overflow-hidden rounded-[2px] bg-ds-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent"
         >
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-ds-surface-soft">
             <SanityImage
@@ -94,6 +101,7 @@ function FeaturedSlideshow({
             </span>
           </div>
         </Link>
+        </TapePins>
       ) : (
         <p className="text-ds-body text-ds-muted">No truck photos yet.</p>
       )}
@@ -172,10 +180,13 @@ export default function HomeScreen({
 
   const showSuggest = suggestOpen && q.trim().length > 0
   const browseHref = `/browse${filtersToQuery({ ...EMPTY_FILTERS, q })}`
-  const yearSpan = useMemo(() => catalogYearSpan(trucks), [trucks])
   const quickChips = useMemo(() => (catalogStatus === 'ready' ? homeQuickChips(trucks) : []), [catalogStatus, trucks])
   const popular = useMemo(() => (catalogStatus === 'ready' ? popularCatalogTrucks(trucks) : []), [catalogStatus, trucks])
   const makerCounts = useMemo(() => makerTruckCounts(trucks), [trucks])
+  const stickerIds = useMemo(
+    () => new Set(popular.filter((truck) => cardSticker({ rank: truck.rank })).slice(0, HOME_STICKERS).map((truck) => truck.id)),
+    [popular],
+  )
   const decadeChoices = useMemo(() => (catalogStatus === 'ready' ? filterChoices(trucks).decades : []), [catalogStatus, trucks])
 
   useEffect(() => {
@@ -232,19 +243,14 @@ export default function HomeScreen({
   return (
     <main className="font-ds-sans text-ds-ink">
       <div className="mx-auto max-w-[1240px] px-4 pb-14 md:px-8 md:pb-16">
-        <section className="py-8 text-center md:py-14">
-          {catalogStatus === 'ready' && trucks.length > 0 ? (
-            <Badge tone="accent" className="mb-4">
-              {trucks.length} trucks
-              {yearSpan.min ? (
-                <span>
-                  {' '}
-                  · {yearSpan.min}
-                  {yearSpan.max && yearSpan.max !== yearSpan.min ? `–${yearSpan.max}` : ''}
-                </span>
-              ) : null}
-            </Badge>
-          ) : null}
+        <section className="relative isolate py-8 text-center before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-gradient-to-b before:from-ds-surface-soft before:to-ds-surface before:content-[''] md:py-14">
+          <div className="mb-4 flex min-h-6 justify-center">
+            <TapeTag variant="kicker">
+              {catalogStatus === 'ready' && trucks.length > 0
+                ? `Field guide · ${trucks.length} trucks · ${makerCounts.size} makers`
+                : 'Field guide'}
+            </TapeTag>
+          </div>
           <h1 className="mx-auto max-w-[16ch] text-balance text-[clamp(2rem,7vw,3.75rem)] font-semibold leading-tight tracking-tight">
             Find any compact pickup sold in the U.S.
           </h1>
@@ -271,7 +277,7 @@ export default function HomeScreen({
             <label htmlFor="home-q" className="sr-only">
               Search trucks
             </label>
-            <div className="flex items-stretch gap-2 rounded-ds-lg border border-ds-line bg-ds-surface p-1.5 shadow-ds-pop">
+            <div className="flex items-stretch gap-2 rounded-ds-md border-[1.5px] border-ds-ink bg-ds-surface p-1.5 shadow-ds-card">
               <div className="relative min-w-0 flex-1">
                 <SearchGlyph className="pointer-events-none absolute left-3 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-ds-muted" />
                 <SearchBox
@@ -364,7 +370,13 @@ export default function HomeScreen({
             <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4 md:gap-4">
               {popular.map((truck, index) => (
                 <li key={truck.id}>
-                  <CatalogTruckCard truck={truck} priority={index < 4} featured={index === 0} />
+                  <CatalogTruckCard
+                    truck={truck}
+                    priority={index < 4}
+                    tape={index % 3 === 0 && index / 3 < HOME_TAPES ? tapeYears(truck) : null}
+                    tapeShape={index === 0 ? 'a' : 'b'}
+                    sticker={stickerIds.has(truck.id) ? 'Turbo' : null}
+                  />
                 </li>
               ))}
             </ul>
