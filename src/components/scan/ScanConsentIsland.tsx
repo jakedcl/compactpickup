@@ -2,9 +2,7 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/ds-index'
-import { displayStoredAllCaps } from '@/lib/scan/copy-display'
-import { CONSENT_NOTICE_MS, consentNoticeText, SCAN_CONSENT_ISLAND_HEADING } from '@/lib/scan/visitor-session'
+import { CONSENT_NOTICE_MS, consentNoticeText } from '@/lib/scan/visitor-session'
 import { submitVisitorScanPhoto } from '@/lib/scan/visitor-submit'
 import { useScanSession } from './ScanSessionProvider'
 
@@ -51,47 +49,38 @@ export default function ScanConsentIsland() {
 
   if (answered) {
     return (
-      <div className="scan-consent-island is-compact font-ds-sans" role="region" aria-label="Scanner follow-up">
-        <p className="scan-consent-island-status text-ds-body text-ds-ink" role="status">
+      <div className="scan-consent-island is-compact" role="region" aria-label="Scanner follow-up">
+        <p className="scan-consent-island-status" role="status">
           {consentNoticeText(session.submitPhase, session.submitMessage)}
         </p>
-        <Button
-          type="button"
-          variant="primary"
-          size="sm"
-          className="scan-consent-island-primary"
-          onClick={scanAnother}
-        >
+        <button type="button" className="btn btn-accent scan-consent-island-primary" onClick={scanAnother}>
           Scan another
-        </Button>
+        </button>
       </div>
     )
   }
 
   return (
-    <div className="scan-consent-island font-ds-sans" role="region" aria-label="Scan consent">
-      <h2 className="scan-consent-island-heading text-ds-h2 font-semibold tracking-tight text-ds-ink">
-        {displayStoredAllCaps(SCAN_CONSENT_ISLAND_HEADING)}
-      </h2>
+    <div className="scan-consent-island" role="region" aria-label="Scan consent">
+      <h2 className="scan-consent-island-heading">CAN WE USE THESE RESULTS TO IMPROVE?</h2>
       <div className="scan-consent-island-actions">
-        <Button
+        <button
           type="button"
-          variant="primary"
-          fullWidth
+          className="btn btn-accent"
           disabled={busy || (session.verdict === 'wrong' && !session.correction)}
           onClick={() => void onYes()}
         >
           Yes
-        </Button>
-        <Button type="button" variant="secondary" fullWidth disabled={busy} onClick={onNo}>
+        </button>
+        <button type="button" className="btn" disabled={busy} onClick={onNo}>
           No
-        </Button>
+        </button>
       </div>
       <button type="button" className="scan-consent-island-quiet" disabled={busy} onClick={scanAnother}>
         Scan another
       </button>
       {session.submitMessage && session.submitPhase !== 'idle' ? (
-        <p className="scan-consent-island-status text-ds-body text-ds-muted" role="status">
+        <p className="scan-consent-island-status" role="status">
           {session.submitMessage}
         </p>
       ) : null}

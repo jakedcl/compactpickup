@@ -1,6 +1,5 @@
 'use client'
 
-import { Button } from '@/components/ui/ds-index'
 import { APPROVED_TARGET } from '@/lib/binder/coverage'
 
 export type CoverageItem = {
@@ -37,9 +36,9 @@ export function CoverageList({
     return (
       <p className="binder-note is-bad" role="alert">
         {error}{' '}
-        <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
+        <button type="button" className="btn" onClick={onRetry}>
           Try again
-        </Button>
+        </button>
       </p>
     )
   }
@@ -54,9 +53,9 @@ export function CoverageList({
           {need} {need === 1 ? 'truck still needs shots' : 'trucks still need shots'}. Target {APPROVED_TARGET}{' '}
           approved.
         </p>
-        <Button type="button" variant="secondary" size="sm" onClick={onToggle}>
+        <button type="button" className="btn" onClick={onToggle}>
           {showCaughtUp ? 'Hide finished' : 'Show finished'}
-        </Button>
+        </button>
       </div>
       {visible.length === 0 ? (
         <p>Every listed truck has a front, a side, its face tags, and {APPROVED_TARGET} approved photos.</p>
@@ -81,9 +80,9 @@ export function CoverageList({
               ) : (
                 <p>Caught up</p>
               )}
-              <Button type="button" variant="secondary" size="sm" onClick={() => onShow(truck.truckId)}>
+              <button type="button" className="btn" onClick={() => onShow(truck.truckId)}>
                 Photos
-              </Button>
+              </button>
             </li>
           ))}
         </ul>

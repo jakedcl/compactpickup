@@ -2,7 +2,6 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { Button, Field, Panel } from '@/components/ui/ds-index'
 
 export function LoginForm() {
   const router = useRouter()
@@ -73,56 +72,54 @@ export function LoginForm() {
   const busy = pending !== null
 
   return (
-    <Panel variant="outline" className="binder-form-panel max-w-md">
-      <form
-        className="binder-form"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void signIn()
-        }}
-      >
-        <Field
-          label="Email"
-          id="binder-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          disabled={busy}
-          required
-        />
-        <Button type="button" variant="secondary" onClick={() => void sendCode()} disabled={busy}>
-          {pending === 'code' ? 'Sending' : 'Send code'}
-        </Button>
-        <Field
-          label="Code"
-          id="binder-code"
-          name="code"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          spellCheck={false}
-          maxLength={8}
-          value={code}
-          onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 8))}
-          disabled={busy}
-        />
-        <Button type="submit" variant="primary" disabled={busy}>
-          {pending === 'sign-in' ? 'Signing in' : 'Sign in'}
-        </Button>
-        {message ? (
-          <p className="binder-note text-ds-body text-ds-muted" role="status">
-            {message}
-          </p>
-        ) : null}
-        {error ? (
-          <p className="binder-note is-bad text-ds-body text-ds-danger" role="alert">
-            {error}
-          </p>
-        ) : null}
-      </form>
-    </Panel>
+    <form
+      className="binder-form"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void signIn()
+      }}
+    >
+      <label htmlFor="binder-email">Email</label>
+      <input
+        id="binder-email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        disabled={busy}
+        required
+      />
+      <button type="button" className="btn" onClick={() => void sendCode()} disabled={busy}>
+        {pending === 'code' ? 'Sending' : 'Send code'}
+      </button>
+      <label htmlFor="binder-code">Code</label>
+      <input
+        id="binder-code"
+        name="code"
+        type="text"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        spellCheck={false}
+        maxLength={8}
+        value={code}
+        onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 8))}
+        disabled={busy}
+      />
+      <button type="submit" className="btn btn-accent" disabled={busy}>
+        {pending === 'sign-in' ? 'Signing in' : 'Sign in'}
+      </button>
+      {message ? (
+        <p className="binder-note" role="status">
+          {message}
+        </p>
+      ) : null}
+      {error ? (
+        <p className="binder-note is-bad" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </form>
   )
 }

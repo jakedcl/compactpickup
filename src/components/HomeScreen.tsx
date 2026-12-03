@@ -1,41 +1,24 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import SanityImage from '@/components/SanityImage'
-import { CatalogTruckCard } from '@/components/catalog/CatalogTruckCard'
-import { CatalogSearchSuggestOptions, SearchGlyph, suggestionPressing } from '@/components/CatalogSearchSuggest'
-import { SearchScanLink } from '@/components/SearchScanLink'
-import type { HomeManufacturer } from '@/lib/getContent'
-import {
-  Badge,
-  Button,
-  Chip,
-  Panel,
-  SearchBox,
-  Skeleton,
-  buttonClassName,
-} from '@/components/ui/ds-index'
-import {
-  EMPTY_FILTERS,
-  decadeLabel,
-  filterChoices,
-  filtersToQuery,
-  searchSuggestions,
-  suggestionHref,
-  type CatalogTruck,
-  type SearchSuggestion,
-} from '@/lib/catalog'
+import SearchSuggest, { suggestionPressing } from '@/components/SearchSuggest'
+import VhsBoot from '@/components/VhsBoot'
+import type { ShelfManufacturer } from '@/components/TapeShelf'
+import { EMPTY_FILTERS, filtersToQuery, searchSuggestions, suggestionHref, type CatalogTruck, type SearchSuggestion } from '@/lib/catalog'
 import { filterEligibleStills, randomShuffle, type GameStill } from '@/lib/gameDeck'
-import { catalogYearSpan, homeQuickChips, makerTruckCounts, popularCatalogTrucks } from '@/lib/home-hero'
 import { HOME_SLIDE_MS } from '@/lib/homeSlideshow'
 import { truckStillAlt } from '@/lib/imageAlt'
 import { modelTitle } from '@/lib/makes'
 import { scrollMobileFindFieldToTop } from '@/lib/find-search-focus'
-import { prefersReducedMotion } from '@/lib/prefersReducedMotion'
+import { hasSeenBoot, markBootSeen, prefersReducedMotion } from '@/lib/vhsSession'
+import '@/components/find.css'
+import '@/components/home-game.css'
+import '@/components/vhs-hero.css'
 
-function FeaturedSlideshow({
+function TruckSlideshow({
   stills,
   status,
   index,
@@ -50,22 +33,20 @@ function FeaturedSlideshow({
   const slide = slides[index % Math.max(slides.length, 1)]
 
   return (
-    <section className="mt-10 md:mt-12" aria-roledescription="carousel" aria-label="Featured trucks">
+    <section className="home-reel" aria-roledescription="carousel" aria-label="Trucks">
       {status === 'error' ? (
-        <Panel className="text-center">
-          <p className="text-ds-body text-ds-muted">Could not load truck photos.</p>
-          <Button type="button" variant="secondary" className="mt-3" onClick={onRetry}>
-            Retry
-          </Button>
-        </Panel>
+        <>
+          <p>Signal lost. Could not load the trucks.</p>
+          <button type="button" className="btn" onClick={onRetry}>Retry</button>
+        </>
       ) : status === 'loading' ? (
-        <Skeleton className="aspect-[16/10] w-full max-w-3xl rounded-ds-lg" />
+        <>
+          <span className="home-still home-still-placeholder" aria-hidden="true" />
+          <p>Loading trucks</p>
+        </>
       ) : slide?.asset?._ref && slide.manufacturerSlug && slide.truckSlug ? (
-        <Link
-          href={`/${slide.manufacturerSlug}/${slide.truckSlug}`}
-          className="group relative mx-auto block max-w-3xl overflow-hidden rounded-ds-lg border border-ds-line bg-ds-surface-soft shadow-ds-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent"
-        >
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-ds-surface-soft">
+        <Link href={`/${slide.manufacturerSlug}/${slide.truckSlug}`} className="home-slide">
+          <span className="home-still">
             <SanityImage
               image={slide}
               alt={truckStillAlt(slide.alt, slide)}
@@ -73,38 +54,22 @@ function FeaturedSlideshow({
               fill
               cropRatio={0.625}
               priority={index === 0}
-              className="object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-[1.02]"
+              className="sanity-cover"
             />
-            <div
-              className="absolute inset-0 bg-gradient-to-t from-ds-ink/85 via-ds-ink/25 to-transparent"
-              aria-hidden
-            />
-            <span className="absolute bottom-0 left-0 right-0 px-4 pb-5 pt-16 text-ds-surface md:px-6 md:pb-7">
-              {slide.manufacturerName ? (
-                <span className="mb-1 block text-ds-meta font-medium uppercase tracking-wide text-ds-surface/85">
-                  {slide.manufacturerName}
-                </span>
-              ) : null}
-              <span className="block text-[clamp(2rem,9vw,4.25rem)] font-bold leading-[0.95] tracking-tight drop-shadow-sm">
-                {modelTitle(slide.manufacturerName, slide.truckTitle)}
-              </span>
-              {slide.yearRange?.trim() ? (
-                <span className="mt-2 block font-ds-mono text-ds-meta text-ds-surface/80">{slide.yearRange.trim()}</span>
-              ) : null}
-            </span>
-          </div>
+          </span>
+          <span className="home-slide-copy">
+            {slide.manufacturerName ? <span className="home-slide-make">{slide.manufacturerName}</span> : null}
+            <span className="home-slide-name">{modelTitle(slide.manufacturerName, slide.truckTitle)}</span>
+            {slide.yearRange?.trim() ? <span className="home-slide-years">{slide.yearRange.trim()}</span> : null}
+          </span>
         </Link>
       ) : (
-        <p className="text-ds-body text-ds-muted">No truck photos yet.</p>
+        <p>No truck photos yet.</p>
       )}
       {status === 'ready' && slides.length > 0 ? (
-        <div className="mt-4 flex justify-center">
-          <Link id="make-it-a-game" href="/game" className="inline-flex">
-            <Button variant="secondary" type="button">
-              Make it a game
-            </Button>
-          </Link>
-        </div>
+        <Link id="make-it-a-game" href="/game" className="btn btn-accent home-play-btn">
+          Make it a game
+        </Link>
       ) : null}
     </section>
   )
@@ -119,7 +84,7 @@ export default function HomeScreen({
   catalogStatus,
   onRetry,
 }: {
-  manufacturers: HomeManufacturer[]
+  manufacturers: ShelfManufacturer[]
   makerStatus: 'ready' | 'error'
   stills: GameStill[]
   stillStatus: 'ready' | 'error'
@@ -128,12 +93,11 @@ export default function HomeScreen({
   onRetry: () => Promise<void>
 }) {
   const router = useRouter()
-  const listId = useId()
   const searchRef = useRef<HTMLInputElement>(null)
   const [q, setQ] = useState('')
   const [suggestOpen, setSuggestOpen] = useState(false)
-  const [activeSug, setActiveSug] = useState(0)
   const [retrying, setRetrying] = useState(false)
+  const [boot, setBoot] = useState<'unknown' | 'play' | 'menu'>('unknown')
   const [slideIndex, setSlideIndex] = useState(0)
   const eligibleStills = useMemo(() => filterEligibleStills(stills), [stills])
   const [previewStills, setPreviewStills] = useState<GameStill[]>(() => filterEligibleStills(stills))
@@ -147,7 +111,7 @@ export default function HomeScreen({
 
   useEffect(() => {
     setRetrying(false)
-  }, [manufacturers, makerStatus, stills, stillStatus, trucks, catalogStatus])
+  }, [manufacturers, makerStatus, stills, stillStatus])
 
   useEffect(() => {
     setPreviewStills(randomShuffle(eligibleStills))
@@ -158,12 +122,30 @@ export default function HomeScreen({
   const slideshowStatus = retrying ? 'loading' : stillStatus
 
   useEffect(() => {
-    if (prefersReducedMotion() || slideshowStills.length < 2) return
+    if (slideshowStills.length < 2) return
     const timer = window.setInterval(() => {
       setSlideIndex((current) => (current + 1) % slideshowStills.length)
     }, HOME_SLIDE_MS)
     return () => window.clearInterval(timer)
   }, [slideshowStills.length])
+
+  useEffect(() => {
+    if (prefersReducedMotion() || hasSeenBoot()) {
+      markBootSeen()
+      setBoot('menu')
+    } else {
+      setBoot('play')
+    }
+  }, [])
+
+  const finishBoot = useCallback((viaKeyboard: boolean) => {
+    markBootSeen()
+    setBoot('menu')
+    if (!viaKeyboard) return
+    window.setTimeout(() => {
+      document.getElementById('make-it-a-game')?.focus({ focusVisible: true } as FocusOptions)
+    }, 0)
+  }, [])
 
   const suggestions = useMemo(() => {
     if (catalogStatus !== 'ready' || !q.trim()) return []
@@ -172,306 +154,135 @@ export default function HomeScreen({
 
   const showSuggest = suggestOpen && q.trim().length > 0
   const browseHref = `/browse${filtersToQuery({ ...EMPTY_FILTERS, q })}`
-  const yearSpan = useMemo(() => catalogYearSpan(trucks), [trucks])
-  const quickChips = useMemo(() => (catalogStatus === 'ready' ? homeQuickChips(trucks) : []), [catalogStatus, trucks])
-  const popular = useMemo(() => (catalogStatus === 'ready' ? popularCatalogTrucks(trucks) : []), [catalogStatus, trucks])
-  const makerCounts = useMemo(() => makerTruckCounts(trucks), [trucks])
-  const decadeChoices = useMemo(() => (catalogStatus === 'ready' ? filterChoices(trucks).decades : []), [catalogStatus, trucks])
 
-  useEffect(() => {
-    setActiveSug(0)
-  }, [q])
+  function blurSearch() {
+    const input = searchRef.current
+    input?.blur()
+    window.setTimeout(() => input?.blur(), 0)
+  }
 
   function runSearch(event?: { preventDefault: () => void }) {
     event?.preventDefault()
-    searchRef.current?.blur()
+    blurSearch()
     setSuggestOpen(false)
     router.push(browseHref)
   }
 
   function pickSuggestion(suggestion: SearchSuggestion) {
-    searchRef.current?.blur()
+    blurSearch()
     setSuggestOpen(false)
     router.push(suggestionHref(suggestion))
   }
 
-  function onInputKey(event: ReactKeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      setActiveSug((index) => Math.min(index + 1, Math.max(suggestions.length - 1, 0)))
-    }
-    if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      setActiveSug((index) => Math.max(index - 1, 0))
-    }
-    if (event.key === 'Enter') {
-      const hit = suggestions[activeSug]
-      if (hit) {
-        event.preventDefault()
-        pickSuggestion(hit)
-      } else {
-        runSearch(event)
-      }
-    }
-  }
-
-  const activeId = suggestions[activeSug] ? `${listId}-${suggestions[activeSug].id}` : undefined
   const brandStatus = retrying ? 'loading' : makerStatus
-  const fieldStatus = retrying ? 'loading' : catalogStatus
   const photoStatus = slideshowStatus
-  const shelfMakers = useMemo(
-    () =>
-      manufacturers.filter((m) => {
-        const slug = m.slug?.current
-        if (!slug) return false
-        return (makerCounts.get(slug) ?? 0) > 0
-      }),
-    [makerCounts, manufacturers],
-  )
+  const fieldStatus = retrying ? 'loading' : catalogStatus
+  const logos = manufacturers.filter((manufacturer) => manufacturer.logo?.asset?._ref && manufacturer.slug?.current)
 
   return (
-    <main className="font-ds-sans text-ds-ink">
-      <div className="mx-auto max-w-[1240px] px-4 pb-14 md:px-8 md:pb-16">
-        <section className="py-8 text-center md:py-14">
-          {catalogStatus === 'ready' && trucks.length > 0 ? (
-            <Badge tone="accent" className="mb-4">
-              {trucks.length} trucks
-              {yearSpan.min ? (
-                <span>
-                  {' '}
-                  · {yearSpan.min}
-                  {yearSpan.max && yearSpan.max !== yearSpan.min ? `–${yearSpan.max}` : ''}
-                </span>
-              ) : null}
-            </Badge>
-          ) : null}
-          <h1 className="mx-auto max-w-[16ch] text-balance text-[clamp(2rem,7vw,3.75rem)] font-semibold leading-tight tracking-tight">
-            Find any compact pickup sold in the U.S.
-          </h1>
-          <p className="mx-auto mt-3 max-w-xl text-balance text-ds-body text-ds-muted md:text-lg">
-            Specs, engines, photos and sources for every compact and mid-size truck, in one place.
-          </p>
-
-          <form
-            role="search"
-            action="/browse"
-            className="relative mx-auto mt-7 max-w-xl text-left"
-            onSubmit={runSearch}
+    <main className="screen home-screen">
+      {boot === 'play' && <VhsBoot onDone={finishBoot} />}
+      <div className={boot === 'unknown' ? 'home-hold' : 'home-live'} inert={boot !== 'menu'}>
+        {brandStatus === 'error' ? (
+          <div className="home-logos-fallback">
+            <p>Could not load the brands.</p>
+            <button type="button" className="btn" onClick={retry}>Retry</button>
+          </div>
+        ) : brandStatus === 'loading' ? (
+          <p className="home-logos-fallback">Loading brands</p>
+        ) : logos.length > 0 ? (
+          <div className="home-logos">
+            {logos.map((manufacturer) => (
+              <Link
+                key={manufacturer._id}
+                href={`/${manufacturer.slug.current}`}
+                className="vhs-logo-container hover:scale-110 transition-transform"
+              >
+                <SanityImage
+                  image={manufacturer.logo!}
+                  alt={manufacturer.name}
+                  sizes="80px"
+                  width={120}
+                  height={60}
+                  eager
+                  className="vhs-logo"
+                />
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        <div className="wrap home-intro">
+          <p className="lede">Compact and mid-size pickups.</p>
+        </div>
+        <form className="home-find" role="search" action="/browse" method="get" onSubmit={runSearch}>
+          <label htmlFor="home-q">What truck are you looking at?</label>
+          <div
+            className="home-find-field"
             onBlur={(event) => {
-              const form = event.currentTarget
+              const field = event.currentTarget
               const next = event.relatedTarget
-              if (next instanceof Node && form.contains(next)) return
+              if (next instanceof Node && field.contains(next)) return
               window.setTimeout(() => {
                 if (suggestionPressing()) return
-                if (form.contains(document.activeElement)) return
+                if (field.contains(document.activeElement)) return
                 setSuggestOpen(false)
               }, 0)
             }}
           >
-            <label htmlFor="home-q" className="sr-only">
-              Search trucks
-            </label>
-            <div className="flex items-stretch gap-2 rounded-ds-lg border border-ds-line bg-ds-surface p-1.5 shadow-ds-pop">
-              <div className="relative min-w-0 flex-1">
-                <SearchGlyph className="pointer-events-none absolute left-3 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-ds-muted" />
-                <SearchBox
-                  inputRef={searchRef}
-                  id="home-q"
-                  name="q"
-                  listId={listId}
-                  label="Search trucks"
-                  placeholder="Hilux, 4x4, 22R"
-                  autoComplete="off"
-                  enterKeyHint="search"
-                  value={q}
-                  suggestionsOpen={showSuggest && fieldStatus === 'ready'}
-                  activeDescendant={activeId}
-                  className="[&_input]:min-h-11 [&_input]:border-0 [&_input]:pl-10 [&_input]:shadow-none [&_ul]:left-0 [&_ul]:right-0"
-                  trailing={<SearchScanLink />}
-                  onValueChange={setQ}
-                  onSuggestionsOpenChange={setSuggestOpen}
-                  onFocus={(event) => {
-                    setSuggestOpen(true)
-                    scrollMobileFindFieldToTop(event.currentTarget)
-                  }}
-                  onKeyDown={onInputKey}
-                  suggestions={
-                    showSuggest ? (
-                      fieldStatus === 'loading' ? (
-                        <li role="presentation" className="px-3 py-2 text-ds-body text-ds-muted">
-                          Loading trucks…
-                        </li>
-                      ) : fieldStatus === 'error' ? (
-                        <li role="presentation" className="px-3 py-2 text-ds-body text-ds-muted">
-                          Could not load trucks.{' '}
-                          <button type="button" className="text-ds-accent underline" onClick={retry}>
-                            Retry
-                          </button>
-                        </li>
-                      ) : suggestions.length === 0 ? (
-                        <li role="presentation" className="px-3 py-2 text-ds-body text-ds-muted">
-                          No trucks match.
-                        </li>
-                      ) : (
-                        <CatalogSearchSuggestOptions
-                          listId={listId}
-                          suggestions={suggestions}
-                          activeIndex={activeSug}
-                          query={q}
-                          onPick={pickSuggestion}
-                          onHover={setActiveSug}
-                        />
-                      )
-                    ) : undefined
-                  }
-                />
-              </div>
-              <Button type="submit" variant="primary" className="shrink-0 self-center">
-                Search
-              </Button>
+            <div className="home-find-row">
+              <input
+                ref={searchRef}
+                id="home-q"
+                name="q"
+                type="search"
+                value={q}
+                placeholder="Hilux, 4x4, 22R"
+                autoComplete="off"
+                enterKeyHint="search"
+                role="combobox"
+                aria-expanded={showSuggest}
+                aria-controls="home-hits"
+                aria-autocomplete="list"
+                onChange={(event) => {
+                  setQ(event.target.value)
+                  setSuggestOpen(true)
+                }}
+                onFocus={(event) => {
+                  setSuggestOpen(true)
+                  scrollMobileFindFieldToTop(event.currentTarget)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') runSearch(event)
+                }}
+              />
+              <button type="submit" className="btn">Search</button>
             </div>
-          </form>
-
-          {quickChips.length > 0 ? (
-            <h2 className="sr-only">Quick filters</h2>
-          ) : null}
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {quickChips.map((chip) => (
-              <Chip key={chip.href} variant="default" count={chip.count} onClick={() => router.push(chip.href)}>
-                {chip.label}
-              </Chip>
-            ))}
+            {showSuggest ? (
+              <div className="find-suggest">
+                {fieldStatus === 'loading' ? <p className="find-empty">Loading trucks...</p> : null}
+                {fieldStatus === 'error' ? (
+                  <p className="find-empty">
+                    Signal lost.{' '}
+                    <button type="button" className="find-text-button" onClick={retry}>Retry</button>
+                  </p>
+                ) : null}
+                {fieldStatus === 'ready' && suggestions.length === 0 ? <p className="find-empty">No trucks match.</p> : null}
+                <SearchSuggest listId="home-hits" suggestions={suggestions} onPick={pickSuggestion} />
+              </div>
+            ) : null}
           </div>
-        </section>
-
-        <FeaturedSlideshow
+        </form>
+        <div className="home-scan">
+          <Link href="/scan" className="btn btn-accent">
+            Scan a truck
+          </Link>
+        </div>
+        <TruckSlideshow
           stills={slideshowStills}
           status={photoStatus}
           index={slideIndex}
           onRetry={retry}
         />
-
-        {popular.length > 0 ? (
-          <section className="mt-12 md:mt-14" aria-labelledby="popular-trucks-heading">
-            <div className="mb-4 flex items-end justify-between gap-3">
-              <h2 id="popular-trucks-heading" className="text-ds-h2 font-semibold tracking-tight">
-                Popular trucks
-              </h2>
-              <Link href="/browse" className="min-h-11 shrink-0 text-ds-body text-ds-muted hover:text-ds-ink">
-                Browse all →
-              </Link>
-            </div>
-            <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4 md:gap-4">
-              {popular.map((truck, index) => (
-                <li key={truck.id}>
-                  <CatalogTruckCard truck={truck} priority={index < 4} featured={index === 0} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {decadeChoices.length > 0 ? (
-          <section className="mt-12 md:mt-14" aria-labelledby="decades-heading">
-            <h2 id="decades-heading" className="mb-4 text-ds-h2 font-semibold tracking-tight">
-              Browse by decade
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {decadeChoices.map((decade) => {
-                const href = `/browse${filtersToQuery({ ...EMPTY_FILTERS, decade: [String(decade)] })}`
-                const count = trucks.filter((t) => t.decades.includes(decade)).length
-                return (
-                  <Chip key={decade} variant="default" count={count} onClick={() => router.push(href)}>
-                    {decadeLabel(decade)}
-                  </Chip>
-                )
-              })}
-            </div>
-          </section>
-        ) : null}
-
-        <section className="mt-12 md:mt-14" aria-labelledby="makers-heading">
-          <div className="mb-4 flex items-end justify-between gap-3">
-            <h2 id="makers-heading" className="text-ds-h2 font-semibold tracking-tight">
-              Shop by maker
-            </h2>
-            <Link href="/browse" className="min-h-11 shrink-0 text-ds-body text-ds-muted hover:text-ds-ink">
-              All makers →
-            </Link>
-          </div>
-          {brandStatus === 'error' ? (
-            <Panel>
-              <p className="text-ds-body text-ds-muted">Could not load makers.</p>
-              <Button type="button" variant="secondary" className="mt-3" onClick={retry}>
-                Retry
-              </Button>
-            </Panel>
-          ) : brandStatus === 'loading' ? (
-            <div className="flex gap-2 overflow-hidden">
-              {Array.from({ length: 8 }, (_, index) => (
-                <Skeleton key={index} className="h-[76px] w-[88px] shrink-0 rounded-ds-md md:h-[72px] md:min-w-0 md:flex-1" />
-              ))}
-            </div>
-          ) : (
-            <div className="relative -mx-4 md:mx-0">
-              <div
-                id="makers"
-                className="flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 pb-0.5 [scrollbar-width:none] md:gap-1.5 md:overflow-x-visible md:snap-none md:px-0 [&::-webkit-scrollbar]:hidden"
-              >
-                {shelfMakers.map((manufacturer) => {
-                  const slug = manufacturer.slug?.current
-                  if (!slug) return null
-                  const count = makerCounts.get(slug) ?? 0
-                  const hasLogo = Boolean(manufacturer.logo?.asset?._ref)
-                  return (
-                    <Link
-                      key={manufacturer._id}
-                      href={`/${slug}`}
-                      className="flex w-[88px] shrink-0 snap-start flex-col items-center justify-center gap-0.5 rounded-ds-md border border-ds-line bg-ds-surface px-1.5 py-2.5 text-center shadow-ds-card hover:border-ds-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent md:min-w-0 md:flex-1 md:max-w-[7.5rem] md:px-2 md:py-2.5"
-                    >
-                      {hasLogo ? (
-                        <SanityImage
-                          image={manufacturer.logo!}
-                          alt=""
-                          sizes="80px"
-                          width={120}
-                          height={48}
-                          eager
-                          className="h-[26px] w-auto max-w-[64px] object-contain opacity-90 md:h-[28px] md:max-w-[68px]"
-                        />
-                      ) : (
-                        <span className="line-clamp-2 text-ds-chip font-semibold leading-tight">{manufacturer.name}</span>
-                      )}
-                      <span className="text-ds-meta text-ds-muted">
-                        {count} truck{count === 1 ? '' : 's'}
-                      </span>
-                    </Link>
-                  )
-                })}
-              </div>
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-ds-surface to-transparent md:hidden"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-ds-surface to-transparent md:hidden"
-              />
-            </div>
-          )}
-        </section>
-
-        <Panel variant="soft" className="mt-12 flex flex-col gap-4 md:mt-14 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-ds-h2 font-semibold tracking-tight">Know the truck but not the name?</h2>
-            <p className="mt-1 text-ds-body text-ds-muted">
-              Take a photo and the scanner suggests the closest match in the catalog.
-            </p>
-          </div>
-          <Link href="/scan" className={buttonClassName({ variant: 'primary', className: 'shrink-0 no-underline' })}>
-            Scan a truck
-          </Link>
-        </Panel>
       </div>
     </main>
   )

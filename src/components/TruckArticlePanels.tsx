@@ -1,5 +1,6 @@
-import { Table } from '@/components/ui/ds-index'
-import type { ContentPanelRow } from '@/lib/contentSections'
+import DataPanel from '@/components/DataPanel'
+import SectionHeading from '@/components/ui/SectionHeading'
+import type {ContentPanelRow} from '@/lib/contentSections'
 
 function ArticlePanelSection({
   title,
@@ -10,12 +11,13 @@ function ArticlePanelSection({
 }) {
   if (!rows.length) return null
   return (
-    <section className="space-y-3">
-      <h2 className="font-ds-sans text-ds-h2 font-semibold tracking-tight text-ds-ink">{title}</h2>
-      <Table
+    <section className="section">
+      <SectionHeading title={title} />
+      <DataPanel
         rows={rows.map((row) => ({
-          label: row.label || '',
+          label: row.label,
           value: row.value,
+          fullWidth: row.fullWidth,
         }))}
       />
     </section>
@@ -39,18 +41,14 @@ export default function TruckArticlePanels({
       <ArticlePanelSection title="Cab and bed" rows={cabBed} />
       <ArticlePanelSection title="Drivetrain" rows={drivetrain} />
       {highlights.length > 0 ? (
-        <section className="space-y-3">
-          <h2 className="font-ds-sans text-ds-h2 font-semibold tracking-tight text-ds-ink">Highlights</h2>
-          <ul className="space-y-2 font-ds-sans text-ds-body text-ds-ink">
-            {highlights.map((row, index) => (
-              <li key={row.label || `highlight-${index}`}>
-                {row.label ? (
-                  <span className="font-medium text-ds-muted">{row.label}: </span>
-                ) : null}
-                {row.value}
-              </li>
-            ))}
-          </ul>
+        <section className="section">
+          <SectionHeading title="Highlights" />
+          <DataPanel
+            rows={highlights.map((row) => ({
+              label: row.label,
+              value: row.value,
+            }))}
+          />
         </section>
       ) : null}
     </>

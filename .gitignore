@@ -15,7 +15,6 @@
 /test-results
 /playwright-report
 /blob-report
-/tests/output
 
 # next.js
 /.next/

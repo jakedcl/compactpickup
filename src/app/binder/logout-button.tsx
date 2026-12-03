@@ -2,7 +2,6 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { Button } from '@/components/ui/ds-index'
 
 export function LogoutButton() {
   const router = useRouter()
@@ -28,11 +27,11 @@ export function LogoutButton() {
 
   return (
     <div className="binder-actions">
-      <Button type="button" variant="ghost" size="sm" onClick={() => void logout()} disabled={pending}>
+      <button type="button" className="btn" onClick={() => void logout()} disabled={pending}>
         {pending ? 'Signing out' : 'Sign out'}
-      </Button>
+      </button>
       {error ? (
-        <p className="binder-note is-bad text-ds-danger" role="alert">
+        <p className="binder-note is-bad" role="alert">
           {error}
         </p>
       ) : null}

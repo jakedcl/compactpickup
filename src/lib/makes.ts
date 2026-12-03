@@ -49,7 +49,7 @@ export function isCatchAllMake(make: MakeRef): boolean {
   return Boolean(make.name && CATCH_ALL_NAMES.has(make.name))
 }
 
-/** A make with its own tile on the homepage. More... is not featured; it is the group. */
+/** A make with its own tape on the homepage. More... is not featured; it is the group. */
 export function isFeaturedMake(make: MakeRef): boolean {
   if (isCatchAllMake(make)) return false
   if (make.featured === true) return true

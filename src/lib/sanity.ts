@@ -134,6 +134,7 @@ export const truckModelBySlugQuery = defineQuery(`*[_type == "truckModel" && slu
       "dimensions": asset->metadata.dimensions
     }
   },
+  model3d,
   manufacturer->{name, slug},
   "predecessor": predecessor${relatedTruckProjection},
   "successor": successor${relatedTruckProjection},

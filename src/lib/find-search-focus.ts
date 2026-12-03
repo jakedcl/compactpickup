@@ -6,8 +6,7 @@ function isMobileFind(): boolean {
 
 /** How far below the layout viewport top the anchor should sit (sticky site header). */
 function focusScrollPaddingPx(): number {
-  const header =
-    document.querySelector('[data-site-shell="header"]') ?? document.querySelector('.site-header')
+  const header = document.querySelector('.site-header')
   if (header instanceof HTMLElement) {
     return Math.ceil(header.getBoundingClientRect().height) + 4
   }
@@ -35,8 +34,7 @@ function scrollAnchorFor(input: HTMLElement): HTMLElement {
 }
 
 function pinDialogSearch(input: HTMLElement): void {
-  const dialog =
-    input.closest('.find-dialog') ?? input.closest('[data-global-search="panel"]')?.closest('dialog')
+  const dialog = input.closest('.find-dialog')
   if (!(dialog instanceof HTMLElement)) return
   const heading = dialog.querySelector('h2')
   const targetTop = input.offsetTop - (heading instanceof HTMLElement ? heading.offsetHeight + 8 : 8)
@@ -63,7 +61,7 @@ function pinToVisualViewport(anchor: HTMLElement): void {
 export function scrollMobileFindFieldToTop(input: HTMLElement): void {
   if (!isMobileFind()) return
 
-  if (input.closest('.find-dialog') || input.closest('[data-global-search="input"]')) {
+  if (input.closest('.find-dialog')) {
     pinDialogSearch(input)
     window.setTimeout(() => pinDialogSearch(input), 120)
     window.setTimeout(() => pinDialogSearch(input), 350)
