@@ -136,3 +136,10 @@
 @media (prefers-reduced-motion: reduce) {
   .st-tape, .st-sticker, .st-stamp, .st-pins > i, .st-card { transition: none !important; }
 }
+
+/* Active-filter tape chip lives inside a <button>: press feedback on the button, tape stays decorative. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .st-chip-button .st-tape { transition: transform var(--duration-ds-fast) var(--ease-ds-out); }
+  .st-chip-button:hover .st-tape { transform: rotate(-0.4deg) translateY(-1px); }
+  .st-chip-button:active .st-tape { transform: rotate(-1.2deg) scale(0.97); }
+}

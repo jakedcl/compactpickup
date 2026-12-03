@@ -13,9 +13,11 @@ import {
   Button,
   Chip,
   SearchBox,
+  TapeTag,
 } from '@/components/ui/ds-index'
 import { readBrowseView, withBrowseViewQuery, type BrowseView } from '@/lib/browseView'
 import { scrollMobileFindFieldToTop } from '@/lib/find-search-focus'
+import { cardSticker } from '@/lib/shopTape'
 import { countForFilterOption } from '@/lib/filter-counts'
 import {
   decadeLabel,
@@ -28,6 +30,9 @@ import {
   type SearchSuggestion,
   type TruckFilters,
 } from '@/lib/catalog'
+
+/** Identity budget for Browse: at most 3 stickers (docs/internal/shop-tape/README.md). */
+const BROWSE_STICKERS = 3
 
 function toggleValue(values: string[], value: string): string[] {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value]
@@ -208,6 +213,9 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
     if (event.key === 'Escape') setSuggestOpen(false)
   }
 
+  const stickerIds = new Set(
+    results.filter((truck) => cardSticker({ rank: truck.rank })).slice(0, BROWSE_STICKERS).map((truck) => truck.id),
+  )
   const countLabel = results.length === 1 ? '1 truck' : `${results.length} trucks`
   const activeId = suggestions[activeSug] ? `${listId}-${suggestions[activeSug].id}` : undefined
 
@@ -228,6 +236,9 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
     <main className="font-ds-sans text-ds-ink">
       <div className="mx-auto max-w-[1240px] px-4 md:px-8">
         <header className="pb-2 pt-6 md:pt-8">
+          <TapeTag variant="kicker" className="mb-3">
+            Catalog
+          </TapeTag>
           <h1 className="text-ds-h1 font-semibold tracking-tight">Browse trucks</h1>
           <p className="mt-1 text-ds-body text-ds-muted">
             {trucks.length === 1 ? '1 compact or mid-size pickup' : `${trucks.length} compact and mid-size pickups`}, filtered your way.
@@ -360,9 +371,17 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
         {activeChips.length > 0 ? (
           <div className="mb-3 flex flex-wrap items-center gap-2">
             {activeChips.map((chip) => (
-              <Chip key={`${chip.key}-${chip.value}`} variant="selected" onClick={() => flip(chip.key, chip.value)}>
-                {chip.label} ×
-              </Chip>
+              <button
+                key={`${chip.key}-${chip.value}`}
+                type="button"
+                aria-label={`Remove filter ${chip.label}`}
+                className="st-chip-button inline-flex min-h-11 items-center rounded-ds-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent"
+                onClick={() => flip(chip.key, chip.value)}
+              >
+                <TapeTag variant="chip" shape={chip.key === 'decade' ? 'b' : 'a'}>
+                  {chip.label} ×
+                </TapeTag>
+              </button>
             ))}
             <button
               type="button"
@@ -374,7 +393,7 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
           </div>
         ) : null}
 
-        <p className="mb-3 text-ds-body text-ds-muted" aria-live="polite">
+        <p className="mb-3 text-ds-body text-ds-muted md:text-right" aria-live="polite">
           <span className="font-semibold text-ds-ink">{countLabel}</span>
         </p>
 
@@ -388,7 +407,7 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
           <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4 md:gap-4">
             {results.map((truck, index) => (
               <li key={truck.id}>
-                <CatalogTruckCard truck={truck} priority={index < 4} />
+                <CatalogTruckCard truck={truck} priority={index < 4} sticker={stickerIds.has(truck.id) ? 'Turbo' : null} />
               </li>
             ))}
           </ul>

@@ -70,7 +70,7 @@ export function BrowseFilterDropdown({
                     aria-hidden
                     className={dsCn(
                       'flex h-4 w-4 shrink-0 items-center justify-center rounded-ds-sm border border-ds-line',
-                      on && 'border-ds-accent bg-ds-accent',
+                      on && 'border-ds-ink bg-ds-ink',
                     )}
                   >
                     {on ? (
