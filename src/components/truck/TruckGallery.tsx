@@ -9,6 +9,9 @@ import { imageAlt } from '@/lib/imageAlt'
 import type { SanityImageValue } from '@/lib/sanityImage'
 import TruckLightbox, { type GalleryImage } from '@/components/truck/TruckLightbox'
 
+/** Tallest the main photo gets; wider-than-tall photos fill the column, taller ones narrow to fit. */
+const MAIN_MAX_HEIGHT = 'min(72vh, 640px)'
+
 type Props = {
   photos: GalleryImage[]
   truckTitle: string
@@ -24,6 +27,9 @@ export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
 
   const safeIndex = photos.length ? Math.min(index, photos.length - 1) : 0
   const active = photos[safeIndex]
+  // Frame = the photo's own shape, scaled down to fit the column width or MAIN_MAX_HEIGHT, whichever binds first. No crop, no bars.
+  const ratio =
+    active?.dimensions?.width && active.dimensions.height ? active.dimensions.width / active.dimensions.height : 4 / 3
 
   const step = useCallback(
     (delta: number) => {
@@ -55,12 +61,15 @@ export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
   return (
     <>
       <figure className="grid gap-2">
-        <TapePins>
+        <TapePins
+          className="mx-auto w-full"
+          style={{ aspectRatio: `${ratio}`, maxWidth: `calc(${MAIN_MAX_HEIGHT} * ${ratio})` }}
+        >
         <button
           ref={frameRef}
           type="button"
           className={dsCn(
-            'relative aspect-[4/3] w-full overflow-hidden rounded-ds-md bg-ds-surface-soft',
+            'relative block h-full w-full overflow-hidden rounded-ds-md bg-ds-surface-soft',
             dsFocusRing,
           )}
           aria-label={`Open photo ${safeIndex + 1} of ${photos.length}`}
@@ -81,9 +90,10 @@ export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
             alt={imageAlt(active.alt, truckTitle)}
             sizes="(max-width: 900px) 100vw, 60vw"
             fill
-            cropRatio={4 / 3}
             eager
-            className="object-cover"
+            // Whole photo, never cropped: it scales down to fit the frame's width or height (object-contain).
+            className="object-contain"
+            style={{ objectPosition: 'center' }}
           />
           {photos.length > 1 ? (
             <span
