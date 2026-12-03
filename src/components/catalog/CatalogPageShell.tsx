@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { dsCn } from "@/components/ui/ds-cn";
+import { TapeTag } from "@/components/ui/ds-index";
 
 /** Shared max-width wrapper for redesigned catalog pages (phase 5+). */
 export function CatalogPageShell({
@@ -35,9 +36,9 @@ export function CatalogPageHeader({
   return (
     <header className="mb-8 md:mb-10">
       {kicker ? (
-        <p className="font-ds-mono text-ds-meta uppercase tracking-wide text-ds-muted">{kicker}</p>
+        <TapeTag variant="kicker">{kicker}</TapeTag>
       ) : null}
-      <h1 className="mt-1 text-ds-h1 font-semibold tracking-tight text-ds-ink">{title}</h1>
+      <h1 className="mt-3 text-ds-h1 font-semibold tracking-tight text-ds-ink">{title}</h1>
       {lede ? <p className="mt-3 max-w-2xl text-ds-body leading-relaxed text-ds-muted">{lede}</p> : null}
     </header>
   );

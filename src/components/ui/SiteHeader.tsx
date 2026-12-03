@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { openGlobalSearch } from '@/components/GlobalSearch'
 import { SearchGlyph } from '@/components/CatalogSearchSuggest'
-import { BottomSheet, Button, IconButton } from '@/components/ui/ds-index'
+import { BottomSheet, Button, IconButton, TapeTag } from '@/components/ui/ds-index'
 import { dsCn } from '@/components/ui/ds-cn'
 import { dsFocusRing } from '@/components/ui/ds-focus'
 
@@ -34,13 +34,14 @@ function NavLink({
       href={href}
       onClick={onNavigate}
       className={dsCn(
-        'rounded-ds-md px-2 py-1.5 text-ds-body transition-colors',
+        'relative inline-flex min-h-11 items-center rounded-ds-md px-2 text-ds-body transition-colors',
         dsFocusRing,
         active ? 'font-medium text-ds-ink' : 'text-ds-muted hover:text-ds-ink',
       )}
       aria-current={active ? 'page' : undefined}
     >
-      {label}
+      <span className="relative z-10">{label}</span>
+      {active ? <TapeTag variant="nav" shape="c" /> : null}
     </Link>
   )
 }
