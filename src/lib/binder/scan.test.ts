@@ -11,7 +11,13 @@ import { CLIP_EMBEDDING_DIM, SCAN_EMBEDDING_DIM, l2Normalize } from './clip'
 import { MAX_INPUT_PIXELS, pixelCountAllowed, sha256Hex } from './images'
 import {
   SCAN_BUSY_MESSAGE,
+  SCAN_DAY_LIMIT,
+  SCAN_DAY_MESSAGE,
+  SCAN_DAY_WINDOW_SECONDS,
   SCAN_EF_SEARCH,
+  SCAN_HOUR_LIMIT,
+  SCAN_HOUR_MESSAGE,
+  SCAN_HOUR_WINDOW_SECONDS,
   SCAN_LIMIT,
   SCAN_MATCH_MIN_MARGIN,
   SCAN_MATCH_MIN_SIMILARITY,
@@ -586,6 +592,37 @@ test('scan rate limit is per IP and resets on the next window', async () => {
   assert.equal(db.queries.filter((sql) => sql.includes('embedding_siglip <=>')).length, before)
   db.now += SCAN_WINDOW_SECONDS * 1000 + 1
   assert.equal((await scanPost(scanRequest(vector(), '203.0.113.8'), deps)).status, 200)
+})
+
+test('one client cannot spend the site scan budget in a day', async () => {
+  const hour = new Memory()
+  hour.buckets.push({
+    ip: hashVisitorKey(rateSubject('203.0.113.8'), TEST_SECRET),
+    route: 'scan-hour',
+    bucket: windowStart(hour.now, SCAN_HOUR_WINDOW_SECONDS).toISOString(),
+    hits: SCAN_HOUR_LIMIT,
+  })
+  const hourBlocked = await scanPost(scanRequest(vector(), '203.0.113.8'), hour.deps())
+  assert.equal(hourBlocked.status, 429)
+  const hourBody = await hourBlocked.json()
+  assert.equal(hourBody.error, 'rate')
+  assert.equal(hourBody.message, SCAN_HOUR_MESSAGE)
+  assert.equal((await scanPost(scanRequest(vector(), '198.51.100.4'), hour.deps())).status, 200)
+
+  const day = new Memory()
+  day.buckets.push({
+    ip: hashVisitorKey(rateSubject('203.0.113.8'), TEST_SECRET),
+    route: 'scan-day',
+    bucket: windowStart(day.now, SCAN_DAY_WINDOW_SECONDS).toISOString(),
+    hits: SCAN_DAY_LIMIT,
+  })
+  const dayBlocked = await scanPost(scanRequest(vector(), '203.0.113.8'), day.deps())
+  assert.equal(dayBlocked.status, 429)
+  const dayBody = await dayBlocked.json()
+  assert.equal(dayBody.error, 'rate')
+  assert.equal(dayBody.message, SCAN_DAY_MESSAGE)
+  assert.equal(day.queries.some((sql) => sql.includes('embedding_siglip <=>')), false)
+  assert.equal((await scanPost(scanRequest(vector(), '198.51.100.4'), day.deps())).status, 200)
 })
 
 test('old rate buckets are deleted on a cleanup sample', async () => {

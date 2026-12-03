@@ -44,6 +44,11 @@ export const SCAN_EF_SEARCH = 80
 
 export const SCAN_LIMIT = 20
 export const SCAN_WINDOW_SECONDS = 10 * 60
+/** Per-client ceiling so one visitor cannot spend the whole site budget. */
+export const SCAN_HOUR_LIMIT = 40
+export const SCAN_HOUR_WINDOW_SECONDS = 60 * 60
+export const SCAN_DAY_LIMIT = 100
+export const SCAN_DAY_WINDOW_SECONDS = 24 * 60 * 60
 export const SCAN_SITE_LIMIT = 2000
 export const SCAN_SITE_WINDOW_SECONDS = 24 * 60 * 60
 export const SUBMIT_LIMIT = 8
@@ -61,6 +66,8 @@ export const SUBMIT_BODY_MAX_BYTES = 4_500_000
 export const VISITOR_NOTE = 'Public scanner'
 
 export const SCAN_RATE_MESSAGE = 'Too many scans from this network. Wait a few minutes and try again.'
+export const SCAN_HOUR_MESSAGE = 'Too many scans from this network this hour. Try again later.'
+export const SCAN_DAY_MESSAGE = "This network has reached today's scan limit. Try again tomorrow."
 export const SCAN_BUSY_MESSAGE = 'The scanner is busy. Try again later.'
 export const SUBMIT_RATE_MESSAGE = 'Too many photos from this network today. Try again tomorrow.'
 
@@ -103,7 +110,7 @@ export type ScanOutcome = {
 type Fail = { ok: false; status: number; error: string; message: string }
 type ScanRun = { ok: true; outcome: ScanOutcome } | Fail
 type SubmitRun = { ok: true; outcome: 'inserted' | 'duplicate' } | Fail
-type Slot = 'ok' | 'personal' | 'site'
+type Slot = 'ok' | 'personal' | 'personal-hour' | 'personal-day' | 'site'
 
 export function vectorLiteral(vector: Float32Array): string {
   const parts = new Array<string>(vector.length)
@@ -265,7 +272,7 @@ export function labelProbeMatches(
 async function takeRateSlot(
   client: ScanClient,
   ipHash: string,
-  route: 'scan' | 'scan-site' | 'submit' | 'submit-site',
+  route: 'scan' | 'scan-hour' | 'scan-day' | 'scan-site' | 'submit' | 'submit-site',
   limit: number,
   windowSeconds: number,
   now: number,
@@ -326,9 +333,16 @@ async function takeVisitorSlots(
   const personalKey = await visitorHash(ip, deps)
   const siteKey = deps.hashSubject(SCAN_SITE_SUBJECT)
   return withTransaction(deps, async (client) => {
-    const personal = await takeRateSlot(client, personalKey, personalRoute, personalLimit, personalWindow, deps.now())
+    const now = deps.now()
+    const personal = await takeRateSlot(client, personalKey, personalRoute, personalLimit, personalWindow, now)
     if (!personal) return 'personal'
-    const site = await takeRateSlot(client, siteKey, siteRoute, siteLimit, siteWindow, deps.now())
+    if (personalRoute === 'scan') {
+      const hour = await takeRateSlot(client, personalKey, 'scan-hour', SCAN_HOUR_LIMIT, SCAN_HOUR_WINDOW_SECONDS, now)
+      if (!hour) return 'personal-hour'
+      const day = await takeRateSlot(client, personalKey, 'scan-day', SCAN_DAY_LIMIT, SCAN_DAY_WINDOW_SECONDS, now)
+      if (!day) return 'personal-day'
+    }
+    const site = await takeRateSlot(client, siteKey, siteRoute, siteLimit, siteWindow, now)
     return site ? 'ok' : 'site'
   })
 }
@@ -368,6 +382,8 @@ export async function runScan(vector: Float32Array, ip: string | null, deps: Sca
     SCAN_SITE_WINDOW_SECONDS,
   )
   if (slot === 'personal') return { ok: false, status: 429, error: 'rate', message: SCAN_RATE_MESSAGE }
+  if (slot === 'personal-hour') return { ok: false, status: 429, error: 'rate', message: SCAN_HOUR_MESSAGE }
+  if (slot === 'personal-day') return { ok: false, status: 429, error: 'rate', message: SCAN_DAY_MESSAGE }
   if (slot === 'site') return { ok: false, status: 429, error: 'busy', message: SCAN_BUSY_MESSAGE }
 
   const probe = loadProbeWeights()
