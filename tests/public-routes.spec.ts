@@ -107,8 +107,8 @@ type Budget = { tape: number; pins: number; sticker: number; stamp: number; tota
 
 /** Per-screen identity budget (docs/internal/shop-tape/README.md). Active-filter tape chips are added on Browse. */
 const BUDGETS: Array<{ name: string; path: string; budget: Budget; turbo?: boolean }> = [
-  { name: 'home', path: '/', budget: { tape: 4, pins: 1, sticker: 2, stamp: 0, total: 7 } },
-  { name: 'browse', path: '/browse', budget: { tape: 2, pins: 0, sticker: 3, stamp: 0, total: 5 } },
+  { name: 'home', path: '/', budget: { tape: 2, pins: 1, sticker: 0, stamp: 0, total: 3 } },
+  { name: 'browse', path: '/browse', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
   { name: 'browse (2 filters)', path: '/browse?decade=1970,1980', budget: { tape: 4, pins: 0, sticker: 0, stamp: 0, total: 4 } },
   { name: 'truck with turbo', path: '/jeep/jeep-comanche', budget: { tape: 2, pins: 1, sticker: 1, stamp: 1, total: 5 }, turbo: true },
   { name: 'truck without turbo', path: '/toyota/t100', budget: { tape: 2, pins: 1, sticker: 1, stamp: 1, total: 5 }, turbo: false },
@@ -132,11 +132,19 @@ for (const viewport of PUBLIC_VIEWPORTS) {
         await page.goto(entry.path, { waitUntil: 'load' })
         await page.waitForTimeout(entry.path === '/' ? 2500 : 800)
         const found = await page.evaluate((vh) => {
-          const out = { tape: 0, pins: 0, sticker: 0, stamp: 0, inFirstView: 0, tapeHasText: 0, yellowOutsideTape: 0, stickerTexts: [] as string[] }
+          const out = { tape: 0, pins: 0, sticker: 0, stamp: 0, inFirstView: 0, cards: 0, cardTape: 0, cardSticker: 0, stickerTexts: [] as string[] }
+          out.cards = document.querySelectorAll('a.st-card').length
           document.querySelectorAll<HTMLElement>('[data-identity]').forEach((el) => {
             const rect = el.getBoundingClientRect()
             if (rect.width === 0 || rect.height === 0) return
             const kind = el.dataset.identity as 'tape' | 'pins' | 'sticker' | 'stamp'
+            // Card tape and stickers follow each truck's own data and are not capped; they are checked against the catalog below.
+            if (el.closest('a.st-card')) {
+              if (kind === 'tape') out.cardTape += 1
+              if (kind === 'sticker') out.cardSticker += 1
+              if (kind === 'sticker') out.stickerTexts.push(el.textContent?.trim() ?? '')
+              return
+            }
             out[kind] += 1
             if (rect.top < vh && rect.bottom > 0) out.inFirstView += 1
             if (kind === 'sticker') out.stickerTexts.push(el.textContent?.trim() ?? '')
@@ -152,6 +160,15 @@ for (const viewport of PUBLIC_VIEWPORTS) {
         expect(total, 'total').toBeLessThanOrEqual(entry.budget.total)
         expect(found.inFirstView, 'identity elements in first viewport').toBeLessThanOrEqual(FIRST_VIEWPORT_MAX[viewport.id])
         for (const text of found.stickerTexts) expect(text).toBe('Turbo')
+        if (entry.path === '/browse') {
+          // Every truck shows the tape and sticker its own data supports: nothing is capped or skipped.
+          const catalog = (await (await page.request.get('/api/catalog')).json()) as Array<{ years: string; start: number | null; rank: { engine: string } }>
+          const withYears = catalog.filter((truck) => truck.start !== null || /\d{4}/.test(truck.years)).length
+          const withTurbo = catalog.filter((truck) => truck.rank.engine.includes('turbo')).length
+          expect(found.cards, 'cards').toBe(catalog.length)
+          expect(found.cardTape, 'year tape on every truck that has years').toBe(withYears)
+          expect(found.cardSticker, 'Turbo sticker on every turbo truck').toBe(withTurbo)
+        }
         if (entry.turbo !== undefined) {
           const mainText = await page.evaluate(() => {
             const main = document.querySelector('main')?.cloneNode(true) as HTMLElement

@@ -3,7 +3,7 @@
 The look of Compact Pickup: the clean Marketplace catalog UI (Geist, white cards, `ds-*` tokens) plus a small set of shop ephemera. No paper, halftone, scanlines or blue header band.
 
 ## Rules
-- **Yellow is masking tape and nothing else.** Kicker above a heading, year tag on a Home card, active-filter chip, current-nav strip, two pins on a photo. Never a button, background, text or sticker.
+- **Yellow is masking tape and nothing else.** Kicker above a heading, year tag on a card, active-filter chip, current-nav strip, two pins on a photo. Never a button, background, text or sticker.
 - **Blue `#0033CC` is ink.** White-on-blue die-cut `Turbo` stickers and one rubber stamp. The interactive blue `#2F5BFF` (links, focus) is unchanged.
 - **All text is data.** `src/lib/shopTape.ts` produces every string: `cardSticker()` (`Turbo` only, when an engine name or config says turbo), `tapeYears()`, `sourceStampText()`. Kicker counts come from the loaded catalog. No hand-written stickers, no `4WD` sticker (40 of 57 trucks).
 - Only tape, pins, stickers, the stamp and the Home featured photo (-1deg) rotate, max 8deg, transform only.
@@ -16,16 +16,16 @@ The look of Compact Pickup: the clean Marketplace catalog UI (Geist, white cards
 `TapeTag` (kicker, corner, chip, nav), `TapePins` (wraps a photo), `DataSticker`, `Stamp`. Each renders `data-identity="tape|pins|sticker|stamp"`. A stamp, sticker or year tag repeats information shown elsewhere, so it is `aria-hidden`. Every variant is on `/styleguide/shop-tape` (noindex).
 
 ## Identity budget (enforced by `tests/public-routes.spec.ts`, 390 and 1440)
-Count of visible `[data-identity]` elements after load.
+Card tape and card stickers are **not capped**: every card shows a year tape when the truck has years and a blue Turbo sticker when its engine data says turbo (`CatalogTruckCard` decides per truck). The Browse test compares the counts with `/api/catalog`, so nothing is skipped. Everything else is capped (visible `[data-identity]` elements outside cards, after load):
 
 | Screen | tape | pins | sticker | stamp | total max |
 |---|---|---|---|---|---|
-| Home | 4 (kicker, nav, 2 year tags) | 1 | 2 | 0 | 7 |
-| Browse | 2 (kicker, nav) + filter chips | 0 | 3 (0 while a filter chip is active) | 0 | 5 + chips |
-| Truck page | 2 (kicker, nav) | 1 | 1 | 1 (hidden below 640px) | 5 |
+| Home | 2 (kicker, nav) | 1 | 0 | 0 | 3 |
+| Browse | 2 (kicker, nav) + filter chips | 0 | 0 | 0 | 2 + chips |
+| Truck page | 2 (kicker, nav) | 1 | 1 (Turbo, from data) | 1 (hidden below 640px) | 5 |
 | Maker, timeline, game, scan, 404, error, styleguide | 2 | 0 | 0 | 0 | 2 |
 
-First viewport: at most 4 at 1440x900, at most 3 at 390x844. Over budget? Remove stickers first, then card tape.
+First viewport (not counting cards): at most 4 at 1440x900, at most 3 at 390x844. If it feels like too much, the knob is `CatalogTruckCard`: stop passing the tape or sticker for some cards.
 
 ## How to add a sticker
 Extend `cardSticker()` in `src/lib/shopTape.ts` with a new data rule and a unit test, then raise the budget table above and `BUDGETS` in the test on purpose. Do not pass a string typed in a component.

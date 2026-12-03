@@ -17,7 +17,6 @@ import {
 } from '@/components/ui/ds-index'
 import { readBrowseView, withBrowseViewQuery, type BrowseView } from '@/lib/browseView'
 import { scrollMobileFindFieldToTop } from '@/lib/find-search-focus'
-import { cardSticker } from '@/lib/shopTape'
 import { countForFilterOption } from '@/lib/filter-counts'
 import {
   decadeLabel,
@@ -30,9 +29,6 @@ import {
   type SearchSuggestion,
   type TruckFilters,
 } from '@/lib/catalog'
-
-/** Identity budget for Browse: at most 3 stickers (docs/internal/shop-tape/README.md). */
-const BROWSE_STICKERS = 3
 
 function toggleValue(values: string[], value: string): string[] {
   return values.includes(value) ? values.filter((item) => item !== value) : [...values, value]
@@ -213,13 +209,6 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
     if (event.key === 'Escape') setSuggestOpen(false)
   }
 
-  // Active tape chips use the budget, so stickers only show while no filter chip is active.
-  const stickers = new Map(
-    (selectedCount > 0 ? [] : results)
-      .map((truck) => [truck.id, cardSticker({ rank: truck.rank })] as const)
-      .filter((entry): entry is readonly [string, string] => entry[1] !== null)
-      .slice(0, BROWSE_STICKERS),
-  )
   const countLabel = results.length === 1 ? '1 truck' : `${results.length} trucks`
   const activeId = suggestions[activeSug] ? `${listId}-${suggestions[activeSug].id}` : undefined
 
@@ -411,7 +400,7 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
           <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4 md:gap-4">
             {results.map((truck, index) => (
               <li key={truck.id}>
-                <CatalogTruckCard truck={truck} priority={index < 4} sticker={stickers.get(truck.id) ?? null} />
+                <CatalogTruckCard truck={truck} priority={index < 4} />
               </li>
             ))}
           </ul>

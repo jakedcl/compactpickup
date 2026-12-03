@@ -34,12 +34,7 @@ import { HOME_SLIDE_MS } from '@/lib/homeSlideshow'
 import { truckStillAlt } from '@/lib/imageAlt'
 import { modelTitle } from '@/lib/makes'
 import { scrollMobileFindFieldToTop } from '@/lib/find-search-focus'
-import { cardSticker, tapeYears } from '@/lib/shopTape'
 import { prefersReducedMotion } from '@/lib/prefersReducedMotion'
-
-/** Identity budget for Home: 2 year tapes, 2 stickers (docs/internal/shop-tape/README.md). */
-const HOME_TAPES = 2
-const HOME_STICKERS = 2
 
 function FeaturedSlideshow({
   stills,
@@ -183,16 +178,6 @@ export default function HomeScreen({
   const quickChips = useMemo(() => (catalogStatus === 'ready' ? homeQuickChips(trucks) : []), [catalogStatus, trucks])
   const popular = useMemo(() => (catalogStatus === 'ready' ? popularCatalogTrucks(trucks) : []), [catalogStatus, trucks])
   const makerCounts = useMemo(() => makerTruckCounts(trucks), [trucks])
-  const stickers = useMemo(
-    () =>
-      new Map(
-        popular
-          .map((truck) => [truck.id, cardSticker({ rank: truck.rank })] as const)
-          .filter((entry): entry is readonly [string, string] => entry[1] !== null)
-          .slice(0, HOME_STICKERS),
-      ),
-    [popular],
-  )
   const decadeChoices = useMemo(() => (catalogStatus === 'ready' ? filterChoices(trucks).decades : []), [catalogStatus, trucks])
 
   useEffect(() => {
@@ -376,13 +361,7 @@ export default function HomeScreen({
             <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4 md:gap-4">
               {popular.map((truck, index) => (
                 <li key={truck.id}>
-                  <CatalogTruckCard
-                    truck={truck}
-                    priority={index < 4}
-                    tape={index % 3 === 0 && index / 3 < HOME_TAPES ? tapeYears(truck) : null}
-                    tapeShape={index === 0 ? 'a' : 'b'}
-                    sticker={stickers.get(truck.id) ?? null}
-                  />
+                  <CatalogTruckCard truck={truck} priority={index < 4} />
                 </li>
               ))}
             </ul>

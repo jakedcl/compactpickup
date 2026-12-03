@@ -1,7 +1,16 @@
 import Link from 'next/link'
 import SanityImage from '@/components/SanityImage'
 import { Badge, Card, DataSticker, TapeTag, type TapeShape } from '@/components/ui/ds-index'
+import { cardSticker, tapeYears } from '@/lib/shopTape'
 import type { CatalogTruck } from '@/lib/catalog'
+
+const TAPE_SHAPES: TapeShape[] = ['a', 'b', 'c']
+
+function hashId(id: string): number {
+  let h = 0
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return h
+}
 
 const CARD_SIZES = '(max-width: 640px) 46vw, 280px'
 
@@ -9,19 +18,15 @@ export function CatalogTruckCard({
   truck,
   priority,
   featured,
-  tape,
-  tapeShape,
-  sticker,
 }: {
   truck: CatalogTruck
   priority?: boolean
   featured?: boolean
-  /** Year tape on the photo corner (Home only). Text from tapeYears(). */
-  tape?: string | null
-  tapeShape?: TapeShape
-  /** Blue sticker text from cardSticker(). Callers enforce the per-page budget. */
-  sticker?: string | null
 }) {
+  // Every card shows its own year tape and Turbo sticker when its data has them (no caps).
+  const tape = tapeYears(truck)
+  const sticker = cardSticker({ rank: truck.rank })
+  const tapeShape = TAPE_SHAPES[hashId(truck.id) % 3]
   return (
     <Link
       href={truck.href}
