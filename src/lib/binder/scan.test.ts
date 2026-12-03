@@ -879,6 +879,18 @@ test('ipv6 visitors in one /64 share a scan bucket and x-real-ip wins', async ()
   })
   assert.equal((await scanPost(spoofed, trusted.deps())).status, 429)
   assert.equal((await scanPost(scanRequest(vector(), '198.51.100.4'), trusted.deps())).status, 200)
+
+  const vercelSpoofed = new Request(`${ORIGIN}/api/scan`, {
+    method: 'POST',
+    headers: {
+      origin: ORIGIN,
+      'content-type': 'application/json',
+      'x-vercel-forwarded-for': '203.0.113.8',
+      'x-forwarded-for': '198.51.100.4',
+    },
+    body: JSON.stringify({ embedding: vector(), pipeline: EMBED_PIPELINE }),
+  })
+  assert.equal((await scanPost(vercelSpoofed, trusted.deps())).status, 429)
 })
 
 test('a full day of scans tells the visitor to try later', async () => {

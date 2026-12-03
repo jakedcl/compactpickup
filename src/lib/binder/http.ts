@@ -1,8 +1,33 @@
+const IP_MAX_LEN = 128
+
+function firstHeaderValue(request: Request, name: string): string | null {
+  const value = request.headers.get(name)?.split(',')[0]?.trim()
+  return value || null
+}
+
+function rightmostHeaderValue(request: Request, name: string): string | null {
+  const parts = request.headers
+    .get(name)
+    ?.split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+  const value = parts?.[parts.length - 1]
+  return value || null
+}
+
+/**
+ * Client address for rate limits.
+ * On Vercel, x-vercel-forwarded-for and x-real-ip are set by the platform.
+ * Leftmost X-Forwarded-For is client-supplied and is never trusted.
+ * If only X-Forwarded-For is present, use the rightmost value, which the
+ * nearest proxy would have appended.
+ */
 export function clientIp(request: Request): string | null {
-  const forwarded = request.headers.get('x-forwarded-for')
-  const raw = forwarded?.split(',')[0]?.trim() || request.headers.get('x-real-ip')?.trim() || ''
+  const trusted =
+    firstHeaderValue(request, 'x-vercel-forwarded-for') || firstHeaderValue(request, 'x-real-ip')
+  const raw = trusted || rightmostHeaderValue(request, 'x-forwarded-for') || ''
   if (!raw) return null
-  return raw.slice(0, 64)
+  return raw.slice(0, IP_MAX_LEN)
 }
 
 export async function readJsonObject(request: Request): Promise<Record<string, unknown> | null> {

@@ -9,6 +9,7 @@ import { authSecret } from '@/lib/binder/env'
 import { sha256Hex, compressToWebp, MAX_INPUT_PIXELS, pixelCountAllowed } from '@/lib/binder/images'
 import { insertPendingPhoto, photoIdForSha256 } from '@/lib/binder/photos'
 import { photoObjectKey } from '@/lib/binder/r2'
+import { clientIp } from '@/lib/binder/http'
 import type { ScanCatalogTruck, ScanMatch, ScanState } from '@/lib/binder/scan-types'
 
 function envNumber(name: string, fallback: number): number {
@@ -124,18 +125,9 @@ export function hashVisitorKey(subject: string, secret = authSecret() ?? ''): st
   return createHmac('sha256', secret).update(subject).digest('hex')
 }
 
-/**
- * Visitor address for scanner rate limits.
- * Vercel sets x-real-ip to the connecting client. x-forwarded-for is only
- * a fallback because a browser can send its own value. This is specific to
- * Vercel; another host would need a different header.
- */
+/** Visitor address for scanner rate limits. Uses the shared trusted client IP helper. */
 export function scannerClientIp(request: Request): string | null {
-  const real = request.headers.get('x-real-ip')?.split(',')[0]?.trim()
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  const raw = real || forwarded || ''
-  if (!raw) return null
-  return raw.slice(0, 128)
+  return clientIp(request)
 }
 
 function ipv6Prefix64(ip: string): string | null {
