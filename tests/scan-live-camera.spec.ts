@@ -16,6 +16,18 @@ const recordStreams = () => {
   }
 }
 
+/** The idle drop zone / live-camera box is a 1:1 square, capped on desktop. */
+async function expectSquareScanBox(page: Page, maxWidth?: number) {
+  const preview = page.locator('.scan-preview').first()
+  await expect(preview).toBeVisible()
+  const box = await preview.boundingBox()
+  expect(box, 'scan box should be visible').toBeTruthy()
+  expect(Math.abs((box?.width ?? 0) - (box?.height ?? 0)), 'scan box should be square').toBeLessThanOrEqual(2)
+  if (maxWidth !== undefined) {
+    expect(box?.width ?? 0).toBeLessThanOrEqual(maxWidth)
+  }
+}
+
 async function liveTrackCount(page: Page): Promise<number> {
   return page.evaluate(() => {
     const w = window as unknown as { __streams: MediaStream[] }
@@ -44,6 +56,7 @@ test.describe('mobile live scanner @mobile', () => {
     await page.addInitScript(recordStreams)
     await page.goto('/scan')
     await expectPlaying(page)
+    await expectSquareScanBox(page)
     await expect(page.locator('.scan-live-guide span')).toHaveCount(4)
     const shutter = page.getByRole('button', { name: 'Take photo' })
     await expect(shutter).toBeEnabled()
@@ -126,6 +139,7 @@ test.describe('desktop scanner @desktop', () => {
     await page.addInitScript(recordStreams)
     await page.goto('/scan')
     await expect(page.getByText('Drop a photo here')).toBeVisible()
+    await expectSquareScanBox(page, 560)
     await expect(page.getByRole('button', { name: 'Choose photo' })).toBeVisible()
     await expect(page.getByLabel('Live camera preview')).toHaveCount(0)
     expect(await page.evaluate(() => (window as unknown as { __gumCalls: number }).__gumCalls)).toBe(0)

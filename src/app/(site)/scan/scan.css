@@ -36,7 +36,10 @@
 }
 
 .scan-shell.is-idle .scan-preview {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
   margin-bottom: 0.75rem;
 }
 
@@ -404,14 +407,14 @@ html.scan-island-asking .scan-shell {
 
 .scan-live-guide {
   position: absolute;
-  inset: 12% 9%;
+  inset: 10%;
   pointer-events: none;
 }
 
 .scan-live-guide span {
   position: absolute;
-  width: 16%;
-  height: 20%;
+  width: 18%;
+  height: 18%;
   border: 0 solid var(--color-ds-stamp);
 }
 
