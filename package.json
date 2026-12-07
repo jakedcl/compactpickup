@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test:binder": "tsx --conditions=react-server --test src/lib/binder/*.test.ts src/lib/clip/*.test.ts src/lib/scan/*.test.ts src/lib/catalogPaths.test.ts src/lib/gameDeck.test.ts src/lib/home-slideshow.test.ts src/lib/find-search-gesture.test.ts src/lib/find-search-focus.test.ts src/lib/sourceLabel.test.ts src/lib/truckSummaryFacts.test.ts src/lib/shopTape.test.ts",
     "test:review-fit": "playwright test tests/review-fit.spec.ts",
+    "test:scanner": "NEXT_PUBLIC_SANITY_PROJECT_ID=xbw6uf6e NEXT_PUBLIC_SANITY_DATASET=production npm run build && playwright test --config playwright.config.scanner.ts",
     "test:public": "NEXT_PUBLIC_SANITY_PROJECT_ID=xbw6uf6e NEXT_PUBLIC_SANITY_DATASET=production npm run build && playwright test --config playwright.config.public.ts",
     "db:migrate": "tsx scripts/migrate.ts",
     "import:sanity": "tsx scripts/import-sanity.ts",
