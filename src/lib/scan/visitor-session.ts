@@ -83,15 +83,21 @@ export function shouldShowConsentIsland(pathname: string, session: VisitorScanSe
   return onScan
 }
 
-/** Whether auto-scan should run after the crop step finishes. */
+/**
+ * Whether auto-scan should run after the crop step finishes. It runs once per photo:
+ * after a failed scan (`scanFailed`) the visitor must tap Try again, otherwise the
+ * failure re-triggers the scan effect and loops forever.
+ */
 export function shouldAutoScanAfterCrop(input: {
   cropPhase: 'idle' | 'cropping' | 'ready' | 'error'
   hasFile: boolean
   scanning: boolean
   hasResult: boolean
   cropError: boolean
+  scanFailed: boolean
 }): boolean {
   if (input.cropError || input.cropPhase !== 'ready') return false
+  if (input.scanFailed) return false
   if (!input.hasFile || input.scanning || input.hasResult) return false
   return true
 }
