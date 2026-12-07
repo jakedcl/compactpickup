@@ -111,7 +111,7 @@ export default function TruckLightbox({
       ) : null}
     </div>
     {image.caption ? (
-      <p className="px-4 pb-4 text-center text-ds-body text-ds-muted">{image.caption}</p>
+      <p className="min-w-0 px-4 pb-4 text-center text-ds-body text-ds-muted [overflow-wrap:anywhere] [word-break:break-word]">{image.caption}</p>
     ) : null}
   </div>
   )

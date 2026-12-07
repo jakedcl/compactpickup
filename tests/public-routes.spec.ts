@@ -246,3 +246,48 @@ test.describe('shop tape interaction', () => {
     expect(reduced.duration).toBe(0)
   })
 })
+
+test.describe('truck page overflow at 390px', () => {
+  test('every catalog truck page fits the viewport width', async ({ page }) => {
+    test.setTimeout(240_000)
+    await page.setViewportSize({ width: 390, height: 844 })
+
+    const catalogResponse = await page.request.get('/api/catalog')
+    expect(catalogResponse.ok()).toBeTruthy()
+    const catalog = (await catalogResponse.json()) as Array<{ href?: string }>
+    const hrefs = [...new Set(catalog.map((truck) => truck.href).filter((href): href is string => Boolean(href)))]
+      .filter((href) => href.split('/').filter(Boolean).length === 2)
+      .sort()
+    expect(hrefs.length, 'catalog should list truck pages').toBeGreaterThan(20)
+
+    const overflows: string[] = []
+    for (const href of hrefs) {
+      const response = await page.goto(href, { waitUntil: 'load' })
+      expect(response?.ok() ?? false, `${href} should load`).toBeTruthy()
+      const result = await page.evaluate(() => {
+        const root = document.documentElement
+        const limit = root.clientWidth
+        const offenders: string[] = []
+        if (root.scrollWidth > limit) {
+          document.querySelectorAll('body *').forEach((node) => {
+            if (!(node instanceof HTMLElement)) return
+            const rect = node.getBoundingClientRect()
+            if (rect.width <= 0 || rect.height <= 0) return
+            if (rect.right <= limit + 1 && rect.width <= limit + 1) return
+            const name = `${node.tagName.toLowerCase()}${node.className ? '.' + String(node.className).trim().split(/\s+/).slice(0, 3).join('.') : ''}`
+            offenders.push(`${name} width=${Math.round(rect.width)} right=${Math.round(rect.right)}`)
+          })
+        }
+        return { scrollWidth: root.scrollWidth, clientWidth: limit, offenders: offenders.slice(0, 8) }
+      })
+      if (result.scrollWidth > result.clientWidth) {
+        overflows.push(
+          `${href}: scrollWidth ${result.scrollWidth} > clientWidth ${result.clientWidth}` +
+            (result.offenders.length ? ` (${result.offenders.join('; ')})` : ''),
+        )
+      }
+    }
+
+    expect(overflows, `${overflows.length} of ${hrefs.length} truck pages overflowed at 390px:\n${overflows.join('\n')}`).toEqual([])
+  })
+})

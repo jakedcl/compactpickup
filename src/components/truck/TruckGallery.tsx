@@ -108,7 +108,7 @@ export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
         </div>
 
         {active.caption?.trim() ? (
-          <figcaption className="text-ds-body leading-snug text-ds-muted">{active.caption.trim()}</figcaption>
+          <figcaption className="min-w-0 text-ds-body leading-snug text-ds-muted [overflow-wrap:anywhere] [word-break:break-word]">{active.caption.trim()}</figcaption>
         ) : null}
 
         {photos.length > 1 ? (

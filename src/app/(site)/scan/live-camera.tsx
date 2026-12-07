@@ -41,8 +41,8 @@ function stopStream(stream: MediaStream | null) {
 }
 
 /**
- * Mobile Scan mode viewfinder: rear camera in the 4:3 scan box, a stamp-blue framing guide and a
- * shutter. Frames and the still stay in the browser; the still goes to the existing `pickFile`.
+ * Mobile Scan mode viewfinder: rear camera in the 1:1 scan box, a stamp-blue framing guide and a
+ * shutter. Frames and the still stay in the browser; the still is the full native frame (the crop step trims) and goes to the existing `pickFile`.
  */
 export default function LiveCamera({ onCapture, onChoosePhoto, onSystemCamera, disabled = false }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
