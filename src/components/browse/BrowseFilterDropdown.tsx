@@ -46,7 +46,7 @@ export function BrowseFilterDropdown({
     <Popover
       label={`${label} filters`}
       trigger={trigger}
-      className={dsCn('hidden md:inline-block', className)}
+      className={className}
       panelClassName="w-72 max-w-[calc(100vw-2rem)]"
     >
       <PopoverSection>
