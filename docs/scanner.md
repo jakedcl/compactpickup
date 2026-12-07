@@ -38,6 +38,16 @@ top 3 trucks ranked → the /scan page shows 1–3 adaptive guesses with percent
 
 After the visitor picks, drops, or pastes a photo, the crop and scan run automatically. One bar labeled **Cropping the truck…** then **Scanning the truck…** covers both steps. The models are cached in the browser after the first use. The photo itself never leaves the device during a scan. Only the 768 numbers are sent. A photo is uploaded only if the visitor later taps a guess (or Wrong / Not sure) and says **Yes** on the sticky consent island (see [Visitor submissions](#visitor-submissions-teach-the-scanner)).
 
+### Getting the photo in (`/scan`)
+
+- **Desktop:** file only. Choose photo, drag and drop, or paste. The page never asks for the camera.
+- **Mobile, Scan mode:** a live rear-camera viewfinder in the 4:3 box, like a bank check-deposit scanner (`src/app/(site)/scan/live-camera.tsx`, states in `src/lib/scan/live-camera-state.ts`). The page calls `getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } })` as soon as the device is known to be mobile. It shows the video (`object-fit: cover`), a static stamp-blue corner guide, **Take photo** (the shutter) and **Choose photo**. The shutter draws the current frame at its native `videoWidth × videoHeight` (the full frame, not just the part visible in the box), makes a JPEG at quality 0.92, stops every track, and hands the file to the same `pickFile(file, 'camera')` path, so crop, auto-scan, Save photo, results and the consent island are unchanged. There is no auto-capture.
+- If the auto-start is refused with `NotAllowedError` (iPhone Safari does this without a user gesture, for example after a page change), the box becomes **Tap to open camera**, unless the Permissions API already says `denied`. A `NotAllowedError` after a tap means **denied**: a short message, **Try again** and **Choose photo**. `NotFoundError`, no `getUserMedia`, or a non-secure context means **no camera**: the old system-camera `capture` input (**Take photo**) and **Choose photo**. Other failures show **Try again** and **Choose photo**.
+- The camera turns off on capture, a library pick, Demo mode, leaving `/scan`, Scan another (the scanner remounts and starts the camera again), `pagehide`, and a hidden tab. It starts again when the tab is visible.
+- The models start downloading once the permission prompt is settled (`prefetchDetector` and `prefetchSiglip`), without blocking the preview.
+- Live frames and the still never leave the device during a scan. `Permissions-Policy: camera=(self)` stays in `next.config.ts`.
+- Tests: `npm run test:binder` covers the state machine. `npm run test:scanner` runs Playwright on port 3459 with Chrome's fake camera (`--use-fake-device-for-media-stream`). It covers live, shutter, hidden tab, leaving the page, denied, no camera, and desktop.
+
 ### 1–2. The crop (D-FINE)
 
 **Plain version:** Vision models squash the whole picture into a small square (224×224) before reading it. If the truck is far away, or the image is a screenshot with black bars, the truck becomes a few pixels and the fingerprint is mostly background. So before fingerprinting, a small object detector finds the truck and cuts it out, the same way you'd crop it by hand.
@@ -120,7 +130,7 @@ The binder at `/binder` is the private photo library behind the scanner. Only `A
 
 ### Visitor submissions ("teach the scanner")
 
-After a scan, guesses, Wrong, and Not sure appear inline on `/scan` (no overlay modal). Tapping a guess (or finishing Wrong with a truck label) can open the truck page or stay on `/scan`, with a sticky **CAN WE USE THESE RESULTS TO IMPROVE?** island (Not sure skips the island). Nothing is stored unless they say **Yes**. With consent, `POST /api/scan/submit` stores the photo (shrunk in the browser to a 1600 px JPEG, then WebP on the server) as a `pending` photo with `source = 'visitor'`, plus a `scanner_feedback` row. Mobile **Take photo** shots can be kept on the device via **Save photo** beside Replace on the page (Web Share or download; not a silent Camera Roll write). Visitor photos never affect matching until you approve them in the binder.
+After a scan, guesses, Wrong, and Not sure appear inline on `/scan` (no overlay modal). Tapping a guess (or finishing Wrong with a truck label) can open the truck page or stay on `/scan`, with a sticky **CAN WE USE THESE RESULTS TO IMPROVE?** island (Not sure skips the island). Nothing is stored unless they say **Yes**. With consent, `POST /api/scan/submit` stores the photo (shrunk in the browser to a 1600 px JPEG, then WebP on the server) as a `pending` photo with `source = 'visitor'`, plus a `scanner_feedback` row. Mobile **Take photo** shots (live shutter or the system-camera fallback) can be kept on the device via **Save photo** beside Replace on the page (Web Share or download; not a silent Camera Roll write). Visitor photos never affect matching until you approve them in the binder.
 
 ## Where the data lives
 

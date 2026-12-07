@@ -1,0 +1,138 @@
+import { expect, test, type Page } from '@playwright/test'
+
+/** Records every stream getUserMedia hands out, and how often it was called. */
+const recordStreams = () => {
+  const w = window as unknown as { __gumCalls: number; __streams: MediaStream[] }
+  w.__gumCalls = 0
+  w.__streams = []
+  const media = navigator.mediaDevices
+  if (!media?.getUserMedia) return
+  const original = media.getUserMedia.bind(media)
+  media.getUserMedia = async (constraints) => {
+    w.__gumCalls += 1
+    const stream = await original(constraints)
+    w.__streams.push(stream)
+    return stream
+  }
+}
+
+async function liveTrackCount(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const w = window as unknown as { __streams: MediaStream[] }
+    return w.__streams.flatMap((stream) => stream.getTracks()).filter((track) => track.readyState === 'live').length
+  })
+}
+
+async function expectPlaying(page: Page) {
+  const video = page.getByLabel('Live camera preview')
+  await expect(video).toBeVisible()
+  await expect
+    .poll(() => video.evaluate((el: HTMLVideoElement) => el.readyState >= 2 && !el.paused && el.videoWidth > 0))
+    .toBe(true)
+}
+
+async function setVisibility(page: Page, state: 'hidden' | 'visible') {
+  await page.evaluate((next) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => next })
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => next === 'hidden' })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, state)
+}
+
+test.describe('mobile live scanner @mobile', () => {
+  test('opens the rear camera in the scan box with a guide and shutter', async ({ page }) => {
+    await page.addInitScript(recordStreams)
+    await page.goto('/scan')
+    await expectPlaying(page)
+    await expect(page.locator('.scan-live-guide span')).toHaveCount(4)
+    const shutter = page.getByRole('button', { name: 'Take photo' })
+    await expect(shutter).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Choose photo' })).toBeVisible()
+    for (const button of [shutter, page.getByRole('button', { name: 'Choose photo' })]) {
+      const box = await button.boundingBox()
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+    }
+    const constraints = await page.evaluate(() =>
+      (window as unknown as { __streams: MediaStream[] }).__streams[0]?.getAudioTracks().length,
+    )
+    expect(constraints).toBe(0)
+  })
+
+  test('shutter stops the camera and hands the still to the crop step', async ({ page }) => {
+    await page.addInitScript(recordStreams)
+    await page.goto('/scan')
+    await expectPlaying(page)
+    await page.getByRole('button', { name: 'Take photo' }).click()
+    await expect(page.getByLabel('Live camera preview')).toHaveCount(0)
+    await expect(page.locator('.scan-preview-full')).toBeVisible()
+    await expect.poll(() => liveTrackCount(page)).toBe(0)
+  })
+
+  // DEMO_SAMPLES is empty on main, so there is no Demo tab to click. Demo, leaving /scan and
+  // Scan another all unmount the camera the same way, so leaving /scan covers that path.
+  test('hidden tab and leaving /scan turn the camera off', async ({ page }) => {
+    await page.addInitScript(recordStreams)
+    await page.goto('/scan')
+    await expectPlaying(page)
+    await setVisibility(page, 'hidden')
+    await expect.poll(() => liveTrackCount(page)).toBe(0)
+    await setVisibility(page, 'visible')
+    await expectPlaying(page)
+    await expect.poll(() => liveTrackCount(page)).toBe(1)
+    await page.getByRole('link', { name: 'Compact Pickup' }).first().click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByLabel('Live camera preview')).toHaveCount(0)
+    await expect.poll(() => liveTrackCount(page)).toBe(0)
+  })
+
+  test('denied permission shows a short message, Try again and Choose photo', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __gumCalls: number }
+      w.__gumCalls = 0
+      navigator.mediaDevices.getUserMedia = async () => {
+        w.__gumCalls += 1
+        throw new DOMException('Permission denied', 'NotAllowedError')
+      }
+    })
+    await page.goto('/scan')
+    // An auto-start NotAllowedError can be iOS's missing-gesture rule, so the box becomes the tap target.
+    const tap = page.getByRole('button', { name: 'Tap to open camera' })
+    await expect(tap).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Choose photo' })).toBeVisible()
+    await tap.click()
+    await expect(page.getByRole('status').filter({ hasText: 'Camera access is off' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Choose photo' })).toBeVisible()
+    await expect(page.getByLabel('Live camera preview')).toBeHidden()
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __gumCalls: number }).__gumCalls)).toBe(3)
+    await expect(page.getByRole('status').filter({ hasText: 'Camera access is off' })).toBeVisible()
+  })
+
+  test('no camera API falls back to the system camera input and Choose photo', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'mediaDevices', { configurable: true, get: () => undefined })
+    })
+    await page.goto('/scan')
+    await expect(page.getByRole('status').filter({ hasText: 'No camera is available here' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Take photo' })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Choose photo' })).toBeVisible()
+    await expect(page.locator('input[type=file][capture]')).toHaveCount(1)
+  })
+})
+
+test.describe('desktop scanner @desktop', () => {
+  test('stays file-only and never asks for the camera', async ({ page }) => {
+    await page.addInitScript(recordStreams)
+    await page.goto('/scan')
+    await expect(page.getByText('Drop a photo here')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Choose photo' })).toBeVisible()
+    await expect(page.getByLabel('Live camera preview')).toHaveCount(0)
+    expect(await page.evaluate(() => (window as unknown as { __gumCalls: number }).__gumCalls)).toBe(0)
+  })
+
+  test('keeps camera=(self) in Permissions-Policy', async ({ request }) => {
+    const response = await request.get('/scan')
+    expect(response.headers()['permissions-policy']).toContain('camera=(self)')
+  })
+})
