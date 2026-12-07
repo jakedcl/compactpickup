@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -119,6 +119,21 @@ function stamp(value: unknown): string {
   return String(value)
 }
 
+/** Route allow-list the database enforces: the last `route in (...)` check across db/migrations. */
+function allowedRateRoutes(): Set<string> {
+  const dir = path.join(root, 'db/migrations')
+  let last: string[] = []
+  for (const name of readdirSync(dir).filter((file) => /^\d+_.+\.sql$/.test(file)).sort()) {
+    const sql = readFileSync(path.join(dir, name), 'utf8')
+    for (const match of sql.matchAll(/route\s+in\s*\(([^)]*)\)/gi)) {
+      last = [...match[1].matchAll(/'([^']+)'/g)].map((item) => item[1])
+    }
+  }
+  return new Set(last)
+}
+
+const RATE_ROUTES = allowedRateRoutes()
+
 class Memory {
   now = Date.UTC(2026, 0, 15, 12, 0, 0)
   connects = 0
@@ -202,6 +217,12 @@ class Memory {
     }
     if (sql.startsWith('insert into scanner_rate_buckets')) {
       const [ip, route, bucket] = params
+      if (!RATE_ROUTES.has(String(route))) {
+        // Same failure Postgres gives for scanner_rate_buckets_route_check.
+        throw Object.assign(new Error(`violates check constraint "scanner_rate_buckets_route_check" (${String(route)})`), {
+          name: 'error',
+        })
+      }
       const key = stamp(bucket)
       let row = this.buckets.find((item) => item.ip === ip && item.route === route && item.bucket === key)
       if (!row) {
@@ -592,6 +613,15 @@ test('scan rate limit is per IP and resets on the next window', async () => {
   assert.equal(db.queries.filter((sql) => sql.includes('embedding_siglip <=>')).length, before)
   db.now += SCAN_WINDOW_SECONDS * 1000 + 1
   assert.equal((await scanPost(scanRequest(vector(), '203.0.113.8'), deps)).status, 200)
+})
+
+test('every rate-bucket route the scanner writes is allowed by the database check', async () => {
+  const db = new Memory()
+  const res = await scanPost(scanRequest(vector(), '203.0.113.9'), db.deps())
+  assert.equal(res.status, 200)
+  const routes = new Set(db.buckets.map((row) => row.route))
+  for (const route of ['scan', 'scan-hour', 'scan-day', 'scan-site']) assert.ok(routes.has(route), route)
+  for (const route of routes) assert.ok(RATE_ROUTES.has(route), `${route} is not in the migration check`)
 })
 
 test('one client cannot spend the site scan budget in a day', async () => {

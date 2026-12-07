@@ -400,12 +400,13 @@ export default function Scanner({
         scanning,
         hasResult: Boolean(result),
         cropError,
+        scanFailed: phase === 'error',
       })
     ) {
       return
     }
     void scanPhoto()
-  }, [cropPhase, file, scanning, result, cropError, scanPhoto])
+  }, [cropPhase, file, scanning, result, cropError, phase, scanPhoto])
 
   function handoffToIsland(
     verdict: ScanVerdict,

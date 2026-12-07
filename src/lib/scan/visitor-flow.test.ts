@@ -45,8 +45,23 @@ test('shouldAutoScanAfterCrop runs only when crop is ready and scan has not run'
       scanning: false,
       hasResult: false,
       cropError: false,
+      scanFailed: false,
     }),
     true,
+  )
+})
+
+test('shouldAutoScanAfterCrop does not retry after a failed scan (no endless retry loop)', () => {
+  assert.equal(
+    shouldAutoScanAfterCrop({
+      cropPhase: 'ready',
+      hasFile: true,
+      scanning: false,
+      hasResult: false,
+      cropError: false,
+      scanFailed: true,
+    }),
+    false,
   )
 })
 
