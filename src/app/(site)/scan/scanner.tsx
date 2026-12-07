@@ -54,6 +54,7 @@ import {
   shouldOfferSavePhoto,
   type VisitorPhotoSource,
 } from '@/lib/scan/visitor-save-photo'
+import LiveCamera from './live-camera'
 import { ScanTruckSearch } from './scan-truck-search'
 import { useMobileDevice } from './use-mobile-device'
 import './scan.css'
@@ -555,8 +556,7 @@ export default function Scanner({
     hasResult: Boolean(result && visibleMatches.length > 0 && pageStep === 'results'),
   })
 
-  const emptyCopy =
-    device === 'mobile' ? 'Take or choose a photo' : 'Drop a photo here'
+  const emptyCopy = device === 'mobile' ? 'Take or choose a photo' : 'Drop a photo here'
 
   const displayPercents = assignVisibleScanDisplayPercents(visibleMatches)
   const resultsEmptyMessage = result
@@ -591,25 +591,27 @@ export default function Scanner({
         </>
       ) : idle ? (
         <>
-          <div className="scan-preview scan-preview-empty">
-            <p>{device === 'unknown' ? 'Preparing camera controls' : emptyCopy}</p>
-          </div>
-          {device === 'mobile' ? (
-            <div className="scan-actions">
-              <Button type="button" variant="primary" fullWidth disabled={busy} onClick={() => cameraInputRef.current?.click()}>
-                Take photo
-              </Button>
-              <Button type="button" variant="secondary" fullWidth disabled={busy} onClick={() => libraryInputRef.current?.click()}>
-                Choose photo
-              </Button>
-            </div>
-          ) : device === 'desktop' ? (
-            <div className="scan-actions is-single">
-              <Button type="button" variant="primary" fullWidth disabled={busy} onClick={() => chooseInputRef.current?.click()}>
-                Choose photo
-              </Button>
-            </div>
-          ) : null}
+          {device === 'mobile' && mode === 'own' ? (
+            <LiveCamera
+              disabled={busy}
+              onCapture={(shot) => pickFile(shot, 'camera')}
+              onChoosePhoto={() => libraryInputRef.current?.click()}
+              onSystemCamera={() => cameraInputRef.current?.click()}
+            />
+          ) : (
+            <>
+              <div className="scan-preview scan-preview-empty">
+                <p>{device === 'unknown' ? 'Preparing camera controls' : emptyCopy}</p>
+              </div>
+              {device === 'desktop' ? (
+                <div className="scan-actions is-single">
+                  <Button type="button" variant="primary" fullWidth disabled={busy} onClick={() => chooseInputRef.current?.click()}>
+                    Choose photo
+                  </Button>
+                </div>
+              ) : null}
+            </>
+          )}
           <p className="scan-idle-intro scan-small-print font-ds-sans text-ds-body text-ds-muted">
             {displayStoredAllCaps(SCAN_IDLE_INTRO_COPY)}
           </p>
