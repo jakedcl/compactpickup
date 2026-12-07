@@ -48,6 +48,30 @@ test.describe('redesign polish', () => {
     await expect(page.getByRole('link', { name: 'Scan a truck with your camera' })).toBeVisible()
   })
 
+  test('browse mobile toolbar hides dropdowns and keeps a full-width search', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/browse')
+    const search = page.getByRole('combobox', { name: 'Search' })
+    await expect(search).toBeVisible()
+    const searchBox = await search.boundingBox()
+    expect(searchBox).toBeTruthy()
+    expect(searchBox!.width).toBeGreaterThan(300)
+
+    const filters = page.getByRole('button', { name: 'Filters', exact: true })
+    await expect(filters).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Maker filters' })).toBeHidden()
+    await expect(page.getByRole('group', { name: 'Results layout' })).toBeVisible()
+
+    await filters.click()
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible()
+    await page.getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toHaveCount(0)
+
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Maker filters' })).toBeVisible()
+  })
+
   test('buttons and links use pointer cursor', async ({ page }) => {
     await page.goto('/styleguide#buttons')
     await page.waitForSelector('#buttons')

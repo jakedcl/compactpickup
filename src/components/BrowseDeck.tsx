@@ -240,8 +240,8 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
       </div>
 
       <div className="sticky top-[60px] z-[var(--z-ds-sticky)] border-b border-ds-line bg-ds-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-2 px-4 py-3 md:px-8">
-          <div className="relative min-w-0 flex-1 md:max-w-[280px]">
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-2 px-4 py-3 md:flex-row md:flex-wrap md:items-center md:px-8">
+          <div className="relative min-w-0 w-full md:min-w-[220px] md:flex-1 md:max-w-[280px]">
             <SearchGlyph className="pointer-events-none absolute left-3 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-ds-muted" />
             <SearchBox
               inputRef={searchRef}
@@ -291,72 +291,83 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
             />
           </div>
 
-          <Button type="button" variant="secondary" size="md" className="md:hidden" onClick={() => setSheet(true)}>
-            {selectedCount ? `Filters · ${selectedCount}` : 'Filters'}
-          </Button>
+          <div className="flex items-center gap-2 md:contents">
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              className="md:hidden"
+              aria-expanded={sheet}
+              aria-haspopup="dialog"
+              onClick={() => setSheet(true)}
+            >
+              {selectedCount ? `Filters · ${selectedCount}` : 'Filters'}
+            </Button>
 
-          <BrowseFilterDropdown
-            label="Maker"
-            dimension="maker"
-            options={choices.makers.map((m) => ({ value: m.slug, label: m.name }))}
-            selected={filters.maker}
-            filters={applied}
-            trucks={trucks}
-            onToggle={(value) => flip('maker', value)}
-            onClearDimension={() => clearDimension('maker')}
-          />
-          <BrowseFilterDropdown
-            label="Decade"
-            dimension="decade"
-            options={choices.decades.map((d) => ({ value: String(d), label: decadeLabel(d) }))}
-            selected={filters.decade}
-            filters={applied}
-            trucks={trucks}
-            onToggle={(value) => flip('decade', value)}
-            onClearDimension={() => clearDimension('decade')}
-          />
-          <BrowseFilterDropdown
-            label="Drivetrain"
-            dimension="drive"
-            options={choices.drives.map((d) => ({ value: d, label: d }))}
-            selected={filters.drive}
-            filters={applied}
-            trucks={trucks}
-            onToggle={(value) => flip('drive', value)}
-            onClearDimension={() => clearDimension('drive')}
-          />
-          <BrowseFilterDropdown
-            label="Engine"
-            dimension="engine"
-            options={choices.engines.map((e) => ({ value: e, label: e }))}
-            selected={filters.engine}
-            filters={applied}
-            trucks={trucks}
-            onToggle={(value) => flip('engine', value)}
-            onClearDimension={() => clearDimension('engine')}
-          />
-          <BrowseFilterDropdown
-            label="Market"
-            dimension="market"
-            options={choices.markets.map((m) => ({ value: m, label: m }))}
-            selected={filters.market}
-            filters={applied}
-            trucks={trucks}
-            onToggle={(value) => flip('market', value)}
-            onClearDimension={() => clearDimension('market')}
-          />
-          <BrowseFilterDropdown
-            label="Transmission"
-            dimension="gear"
-            options={choices.gears.map((g) => ({ value: g, label: g }))}
-            selected={filters.gear}
-            filters={applied}
-            trucks={trucks}
-            onToggle={(value) => flip('gear', value)}
-            onClearDimension={() => clearDimension('gear')}
-          />
-
-          <BrowseViewToggle value={view} onChange={setBrowseView} className="ml-auto w-full sm:ml-0 sm:w-auto" />
+            <div className="hidden md:contents">
+              <BrowseFilterDropdown
+                label="Maker"
+                dimension="maker"
+                options={choices.makers.map((m) => ({ value: m.slug, label: m.name }))}
+                selected={filters.maker}
+                filters={applied}
+                trucks={trucks}
+                onToggle={(value) => flip('maker', value)}
+                onClearDimension={() => clearDimension('maker')}
+              />
+              <BrowseFilterDropdown
+                label="Decade"
+                dimension="decade"
+                options={choices.decades.map((d) => ({ value: String(d), label: decadeLabel(d) }))}
+                selected={filters.decade}
+                filters={applied}
+                trucks={trucks}
+                onToggle={(value) => flip('decade', value)}
+                onClearDimension={() => clearDimension('decade')}
+              />
+              <BrowseFilterDropdown
+                label="Drivetrain"
+                dimension="drive"
+                options={choices.drives.map((d) => ({ value: d, label: d }))}
+                selected={filters.drive}
+                filters={applied}
+                trucks={trucks}
+                onToggle={(value) => flip('drive', value)}
+                onClearDimension={() => clearDimension('drive')}
+              />
+              <BrowseFilterDropdown
+                label="Engine"
+                dimension="engine"
+                options={choices.engines.map((e) => ({ value: e, label: e }))}
+                selected={filters.engine}
+                filters={applied}
+                trucks={trucks}
+                onToggle={(value) => flip('engine', value)}
+                onClearDimension={() => clearDimension('engine')}
+              />
+              <BrowseFilterDropdown
+                label="Market"
+                dimension="market"
+                options={choices.markets.map((m) => ({ value: m, label: m }))}
+                selected={filters.market}
+                filters={applied}
+                trucks={trucks}
+                onToggle={(value) => flip('market', value)}
+                onClearDimension={() => clearDimension('market')}
+              />
+              <BrowseFilterDropdown
+                label="Transmission"
+                dimension="gear"
+                options={choices.gears.map((g) => ({ value: g, label: g }))}
+                selected={filters.gear}
+                filters={applied}
+                trucks={trucks}
+                onToggle={(value) => flip('gear', value)}
+                onClearDimension={() => clearDimension('gear')}
+              />
+            </div>
+            <BrowseViewToggle value={view} onChange={setBrowseView} className="ml-auto shrink-0" />
+          </div>
         </div>
       </div>
 
