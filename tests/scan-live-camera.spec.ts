@@ -134,7 +134,44 @@ test.describe('mobile live scanner @mobile', () => {
   })
 })
 
+test.describe('demo samples @mobile', () => {
+  test('Try a sample row sits under the scan box and D-FINE loads from this site', async ({ page }) => {
+    const modelResponses: Array<{ url: string; status: number }> = []
+    const huggingFace: string[] = []
+    page.on('response', (response) => {
+      if (response.url().includes('/models/onnx-community/dfine_n_coco-ONNX/')) {
+        modelResponses.push({ url: response.url(), status: response.status() })
+      }
+    })
+    page.on('request', (request) => {
+      if (/huggingface\.co/.test(request.url()) && /dfine/i.test(request.url())) huggingFace.push(request.url())
+    })
+    await page.goto('/scan')
+    const row = page.getByRole('group', { name: 'Try a sample' })
+    await expect(row).toBeVisible()
+    await expect(row.getByRole('button')).toHaveCount(8)
+    const scanBox = await page.locator('.scan-preview').first().boundingBox()
+    const rowBox = await row.boundingBox()
+    expect((rowBox?.y ?? 0) >= (scanBox?.y ?? 0) + (scanBox?.height ?? 0)).toBe(true)
+    await expect
+      .poll(() => modelResponses.some((r) => r.url.endsWith('model_fp16.onnx')), { timeout: 60_000 })
+      .toBe(true)
+    expect(modelResponses.filter((r) => r.status >= 400)).toEqual([])
+    expect(huggingFace).toEqual([])
+  })
+})
+
 test.describe('desktop scanner @desktop', () => {
+  test('/scan#demo opens the Demo tab with credited samples', async ({ page }) => {
+    await page.goto('/scan#demo')
+    await expect(page.getByRole('tab', { name: 'Demo' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('.demo-sample')).toHaveCount(8)
+    await expect(page.locator('.demo-credits li')).toHaveCount(8)
+    await page.getByRole('tab', { name: 'Your photo' }).click()
+    await expect(page.locator('.demo-sample')).toHaveCount(0)
+    await expect(page.getByRole('group', { name: 'Try a sample' })).toHaveCount(0)
+  })
+
   test('stays file-only and never asks for the camera', async ({ page }) => {
     await page.addInitScript(recordStreams)
     await page.goto('/scan')

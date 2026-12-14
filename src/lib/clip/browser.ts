@@ -156,14 +156,21 @@ function cropCanvas(source: HTMLCanvasElement, rect: NormRect | null): HTMLCanva
   return cropped
 }
 
+/**
+ * SigLIP and D-FINE are both served from public/models on this origin, and transformers.js keeps this
+ * switch in one global. Both loaders set the same value so they can start together without a race.
+ */
+function allowSameOriginModels(env: { allowLocalModels: boolean; useBrowserCache: boolean }) {
+  env.allowLocalModels = true
+  env.useBrowserCache = true
+}
+
 function loadSiglipSession(): Promise<SiglipSession> {
   if (!siglipPromise) {
     siglipPromise = (async () => {
       const transformers = await import('@huggingface/transformers')
       const { env, AutoProcessor, SiglipVisionModel, RawImage } = transformers
-      // Taught SigLIP weights load from public/models on this origin (see pipeline.ts).
-      env.allowLocalModels = true
-      env.useBrowserCache = true
+      allowSameOriginModels(env)
       const wasm = env.backends.onnx.wasm
       if (wasm) wasm.numThreads = 1
       const progress_callback = (progress: ClipProgress) => emitProgress(progress)
@@ -192,8 +199,7 @@ function loadDfineSession(): Promise<DfineSession | null> {
       try {
         const transformers = await import('@huggingface/transformers')
         const { env, AutoProcessor, DFineForObjectDetection } = transformers
-        env.allowLocalModels = false
-        env.useBrowserCache = true
+        allowSameOriginModels(env)
         const wasm = env.backends.onnx.wasm
         if (wasm) wasm.numThreads = 1
         const progress_callback = (progress: ClipProgress) => emitProgress(progress)

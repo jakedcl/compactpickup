@@ -1,5 +1,66 @@
 /* Demo mode for /scan: sample strip, annotated photo, and the "How it decided" panel. */
 
+/* Mobile "Try a sample" row under the scan box: plain thumbnails, no tape, stickers or stamps. */
+.demo-row {
+  margin-top: 0.75rem;
+}
+
+.demo-row-title {
+  margin: 0 0 0.5rem;
+  font-size: var(--text-ds-meta);
+  line-height: 1.4;
+  color: var(--color-ds-muted);
+}
+
+.demo-row-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+
+.demo-row-list li {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.demo-row-item {
+  display: block;
+  width: 4.5rem;
+  padding: 0;
+  background: var(--color-ds-surface);
+  border: 1px solid var(--color-ds-line);
+  border-radius: var(--radius-ds-md);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.demo-row-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-ds-surface-soft);
+}
+
+.demo-row-item:hover:not(:disabled) {
+  border-color: var(--color-ds-accent);
+}
+
+.demo-row-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--ring-ds-width) var(--color-ds-focus);
+}
+
+.demo-row-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .demo-sample:focus-visible {
   outline: none;
   box-shadow: 0 0 0 var(--ring-ds-width) var(--color-ds-focus);
