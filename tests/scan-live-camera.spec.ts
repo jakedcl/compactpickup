@@ -150,6 +150,8 @@ test.describe('demo samples @mobile', () => {
     const row = page.getByRole('group', { name: 'Try a sample' })
     await expect(row).toBeVisible()
     await expect(row.getByRole('button')).toHaveCount(8)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(overflow, 'the sample row must scroll inside itself, not widen the page').toBeLessThanOrEqual(0)
     const scanBox = await page.locator('.scan-preview').first().boundingBox()
     const rowBox = await row.boundingBox()
     expect((rowBox?.y ?? 0) >= (scanBox?.y ?? 0) + (scanBox?.height ?? 0)).toBe(true)

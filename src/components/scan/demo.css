@@ -2,6 +2,7 @@
 
 /* Mobile "Try a sample" row under the scan box: plain thumbnails, no tape, stickers or stamps. */
 .demo-row {
+  min-width: 0;
   margin-top: 0.75rem;
 }
 
