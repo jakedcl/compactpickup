@@ -114,10 +114,18 @@
 
 /* ---- Interaction (hover devices, motion allowed) ---- */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .st-card { transition: transform var(--duration-ds-base) var(--ease-ds-out); }
-  .st-card:hover { transform: translateY(-2px); }
-  .st-card:active { transform: scale(0.985); }
+  .st-card {
+    transition:
+      transform 300ms var(--ease-ds-out),
+      box-shadow var(--duration-ds-base) var(--ease-ds-out);
+  }
+  .st-card:hover { transform: translateY(-4px); }
+  .st-card:active { transform: translateY(-2px) scale(0.985); }
   .st-card:hover .st-tape--corner { transform: rotate(-1.5deg); }
+  .st-card .st-card-photo {
+    transition: transform 300ms var(--ease-ds-out);
+  }
+  .st-card:hover .st-card-photo { transform: scale(1.04); }
 }
 @media (prefers-reduced-motion: reduce) {
   .st-tape, .st-sticker, .st-stamp, .st-card { transition: none !important; }

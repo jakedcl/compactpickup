@@ -24,7 +24,12 @@ export function TapeTag({ variant = "kicker", shape = "a", hidden, className, ch
       data-identity="tape"
       data-shape={shape}
       aria-hidden={decorative ? true : undefined}
-      className={dsCn("st-tape", `st-tape--${variant}`, className)}
+      className={dsCn(
+        "st-tape",
+        `st-tape--${variant}`,
+        variant === "nav" && "ds-tape-wipe",
+        className,
+      )}
     >
       {variant === "nav" ? null : children}
     </span>

@@ -33,6 +33,7 @@ import { HOME_SLIDE_MS } from '@/lib/homeSlideshow'
 import { truckStillAlt } from '@/lib/imageAlt'
 import { modelTitle } from '@/lib/makes'
 import { scrollMobileFindFieldToTop } from '@/lib/find-search-focus'
+import { dsCn } from '@/components/ui/ds-cn'
 import { prefersReducedMotion } from '@/lib/prefersReducedMotion'
 
 function FeaturedSlideshow({
@@ -47,10 +48,17 @@ function FeaturedSlideshow({
   onRetry: () => void
 }) {
   const slides = stills.filter((still) => still.asset?._ref && still.manufacturerSlug && still.truckSlug)
-  const slide = slides[index % Math.max(slides.length, 1)]
+  const count = Math.max(slides.length, 1)
+  const activeIndex = index % count
+  const slide = slides[activeIndex]
+  const [slideshowMotion, setSlideshowMotion] = useState(false)
+
+  useEffect(() => {
+    setSlideshowMotion(!prefersReducedMotion())
+  }, [])
 
   return (
-    <section className="mt-10 md:mt-12" aria-roledescription="carousel" aria-label="Featured trucks">
+        <section className="mt-[var(--space-ds-section)]" aria-roledescription="carousel" aria-label="Featured trucks">
       {status === 'error' ? (
         <Panel className="text-center">
           <p className="text-ds-body text-ds-muted">Could not load truck photos.</p>
@@ -64,23 +72,45 @@ function FeaturedSlideshow({
         <div className="st-print mx-auto max-w-3xl rounded-ds-sm bg-ds-surface">
         <Link
           href={`/${slide.manufacturerSlug}/${slide.truckSlug}`}
-          className="group relative block overflow-hidden rounded-[2px] bg-ds-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent"
+          className="group relative block overflow-hidden rounded-[2px] bg-ds-surface-soft focus-visible:ring-2 focus-visible:ring-ds-accent focus-visible:ring-offset-2"
         >
           <div className="relative aspect-[16/10] w-full overflow-hidden bg-ds-surface-soft">
-            <SanityImage
-              image={slide}
-              alt={truckStillAlt(slide.alt, slide)}
-              sizes="(max-width: 800px) 100vw, 720px"
-              fill
-              cropRatio={0.625}
-              priority={index === 0}
-              className="object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-[1.02]"
-            />
+            {slideshowMotion && slides.length > 1
+              ? slides.map((layer, layerIndex) => (
+                  <div
+                    key={layer.asset?._ref ?? layerIndex}
+                    className={dsCn(
+                      'ds-slideshow-layer',
+                      layerIndex === activeIndex && 'is-active',
+                    )}
+                  >
+                    <SanityImage
+                      image={layer}
+                      alt=""
+                      sizes="(max-width: 800px) 100vw, 720px"
+                      fill
+                      cropRatio={0.625}
+                      priority={layerIndex === 0}
+                      className="object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                ))
+              : (
+                <SanityImage
+                  image={slide}
+                  alt={truckStillAlt(slide.alt, slide)}
+                  sizes="(max-width: 800px) 100vw, 720px"
+                  fill
+                  cropRatio={0.625}
+                  priority={activeIndex === 0}
+                  className="object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-[1.02]"
+                />
+              )}
             <div
-              className="absolute inset-0 bg-gradient-to-t from-ds-ink/85 via-ds-ink/25 to-transparent"
+              className="absolute inset-0 z-[2] bg-gradient-to-t from-ds-ink/85 via-ds-ink/25 to-transparent"
               aria-hidden
             />
-            <span className="absolute bottom-0 left-0 right-0 px-4 pb-5 pt-16 text-ds-surface md:px-6 md:pb-7">
+            <span className="absolute bottom-0 left-0 right-0 z-[3] px-4 pb-5 pt-16 text-ds-surface md:px-6 md:pb-7">
               {slide.manufacturerName ? (
                 <span className="mb-1 block text-ds-meta font-medium uppercase tracking-wide text-ds-surface/85">
                   {slide.manufacturerName}
@@ -159,9 +189,19 @@ export default function HomeScreen({
   const slideshowStills = previewStills
   const slideshowStatus = retrying ? 'loading' : stillStatus
 
+  const [heroEnter, setHeroEnter] = useState(false)
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    if (sessionStorage.getItem('cp-home-entered') === '1') return
+    setHeroEnter(true)
+    sessionStorage.setItem('cp-home-entered', '1')
+  }, [])
+
   useEffect(() => {
     if (prefersReducedMotion() || slideshowStills.length < 2) return
     const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return
       setSlideIndex((current) => (current + 1) % slideshowStills.length)
     }, HOME_SLIDE_MS)
     return () => window.clearInterval(timer)
@@ -233,25 +273,30 @@ export default function HomeScreen({
   return (
     <main className="font-ds-sans text-ds-ink">
       <div className="mx-auto max-w-[1240px] px-4 pb-14 md:px-8 md:pb-16">
-        <section className="relative isolate py-8 text-center before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-gradient-to-b before:from-ds-surface-soft before:to-ds-surface before:content-[''] md:py-14">
-          <div className="mb-4 flex min-h-6 justify-center">
+        <section
+          className={dsCn(
+            'relative isolate py-8 text-center before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-gradient-to-b before:from-ds-surface-soft before:to-ds-surface before:content-[\'\'] md:py-14',
+            heroEnter && 'ds-hero-enter',
+          )}
+        >
+          <div className="ds-hero-step ds-hero-step--tape mb-4 flex min-h-6 justify-center">
             <TapeTag variant="kicker">
               {catalogStatus === 'ready' && trucks.length > 0
                 ? `Field guide · ${trucks.length} trucks · ${makerCounts.size} makers`
                 : 'Field guide'}
             </TapeTag>
           </div>
-          <h1 className="mx-auto max-w-[16ch] text-balance text-[clamp(2rem,7vw,3.75rem)] font-semibold leading-tight tracking-tight">
+          <h1 className="ds-hero-step mx-auto max-w-[16ch] text-balance text-[clamp(2rem,7vw,3.75rem)] font-semibold leading-tight tracking-tight">
             Find any compact pickup sold in the U.S.
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-balance text-ds-body text-ds-muted md:text-lg">
+          <p className="ds-hero-step mx-auto mt-3 max-w-xl text-balance text-ds-body text-ds-muted md:text-lg">
             Specs, engines, photos and sources for every compact and mid-size truck, in one place.
           </p>
 
           <form
             role="search"
             action="/browse"
-            className="relative mx-auto mt-7 max-w-xl text-left"
+            className="ds-hero-step relative mx-auto mt-7 max-w-xl text-left"
             onSubmit={runSearch}
             onBlur={(event) => {
               const form = event.currentTarget
@@ -267,7 +312,7 @@ export default function HomeScreen({
             <label htmlFor="home-q" className="sr-only">
               Search trucks
             </label>
-            <div className="flex items-stretch gap-2 rounded-ds-md border-[1.5px] border-ds-ink bg-ds-surface p-1.5 shadow-ds-card">
+            <div className="home-search-focus flex items-stretch gap-2 rounded-ds-md border-[1.5px] border-ds-line bg-ds-surface p-1.5 shadow-ds-card">
               <div className="relative min-w-0 flex-1">
                 <SearchGlyph className="pointer-events-none absolute left-3 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-ds-muted" />
                 <SearchBox
@@ -423,7 +468,7 @@ export default function HomeScreen({
                     <Link
                       key={manufacturer._id}
                       href={`/${slug}`}
-                      className="flex w-[88px] shrink-0 snap-start flex-col items-center justify-center gap-0.5 rounded-ds-md border border-ds-line bg-ds-surface px-1.5 py-2.5 text-center shadow-ds-card hover:border-ds-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent md:min-w-0 md:flex-1 md:max-w-[7.5rem] md:px-2 md:py-2.5"
+                      className="st-card flex w-[88px] shrink-0 snap-start flex-col items-center justify-center gap-0.5 rounded-ds-md border border-ds-line bg-ds-surface px-1.5 py-2.5 text-center shadow-ds-card hover:border-ds-muted focus-visible:ring-2 focus-visible:ring-ds-accent focus-visible:ring-offset-2 md:min-w-0 md:flex-1 md:max-w-[7.5rem] md:px-2 md:py-2.5"
                     >
                       {hasLogo ? (
                         <SanityImage

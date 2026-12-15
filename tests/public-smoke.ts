@@ -30,7 +30,35 @@ export const PUBLIC_VIEWPORTS = [
 
 export const SCREENSHOT_ROOT = path.join('tests', 'output', 'screenshots')
 
+/** Next may still hide streamed route HTML in `div#S:*` at `load`; wait before measuring scroll/images. */
+async function waitForStreamedRouteContent(page: Page) {
+  await page.waitForFunction(
+    () => {
+      for (const el of document.querySelectorAll('div[id^="S:"]')) {
+        if (!(el instanceof HTMLElement)) continue
+        if (el.hidden) return false
+        const style = getComputedStyle(el)
+        if (style.display === 'none' || style.visibility === 'hidden') return false
+      }
+      for (const img of document.images) {
+        if (img.complete) continue
+        let node: HTMLElement | null = img.parentElement
+        while (node) {
+          if (node.hidden) return false
+          const style = getComputedStyle(node)
+          if (style.display === 'none' || style.visibility === 'hidden') return false
+          node = node.parentElement
+        }
+      }
+      return true
+    },
+    undefined,
+    { timeout: 15_000 },
+  )
+}
+
 async function loadImagesOnPage(page: Page) {
+  await waitForStreamedRouteContent(page)
   await page.evaluate(async () => {
     const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
     const step = Math.max(window.innerHeight, 200)

@@ -2,8 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useEffect, useId } from "react";
+import { usePresence } from "@/lib/usePresence";
 import { dsCn } from "./ds-cn";
-import { dsMotionSafe } from "./ds-focus";
 import { IconButton } from "./IconButton";
 
 /** Mobile filter sheet: backdrop + slide-up panel. */
@@ -13,6 +13,7 @@ export type BottomSheetProps = {
   title: string;
   children: ReactNode;
   className?: string;
+  panelClassName?: string;
 };
 
 export function BottomSheet({
@@ -21,11 +22,14 @@ export function BottomSheet({
   title,
   children,
   className,
+  panelClassName,
 }: BottomSheetProps) {
   const titleId = useId();
+  const { mounted, visible } = usePresence(open, 180);
+  const state = visible ? "open" : "closed";
 
   useEffect(() => {
-    if (!open) return;
+    if (!mounted) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
@@ -36,9 +40,9 @@ export function BottomSheet({
       document.body.style.overflow = prev;
       document.removeEventListener("keydown", onKey);
     };
-  }, [open, onClose]);
+  }, [mounted, onClose]);
 
-  if (!open) return null;
+  if (!mounted) return null;
 
   return (
     <div
@@ -48,18 +52,16 @@ export function BottomSheet({
       <button
         type="button"
         aria-label="Close sheet"
-        className={dsCn(
-          "absolute inset-0 bg-ds-ink/40 motion-safe:transition-opacity motion-reduce:transition-none",
-        )}
+        className={dsCn("ds-overlay-backdrop absolute inset-0 bg-ds-ink/40 motion-reduce:transition-none")}
+        data-state={state}
         onClick={onClose}
       />
       <div
         className={dsCn(
-          "relative max-h-[85vh] overflow-auto rounded-t-ds-lg border border-ds-line bg-ds-surface shadow-ds-pop",
-          dsMotionSafe,
-          "motion-safe:translate-y-0 motion-reduce:translate-y-0",
+          "ds-sheet-panel relative max-h-[85vh] overflow-auto rounded-t-ds-lg border border-ds-line bg-ds-surface shadow-ds-pop motion-reduce:transition-none",
           className,
         )}
+        data-state={state}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -74,7 +76,7 @@ export function BottomSheet({
             </span>
           </IconButton>
         </div>
-        <div className="p-4">{children}</div>
+        <div className={dsCn("p-4", panelClassName)}>{children}</div>
       </div>
     </div>
   );

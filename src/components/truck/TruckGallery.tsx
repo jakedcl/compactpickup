@@ -8,6 +8,7 @@ import { dsFocusRing } from '@/components/ui/ds-focus'
 import { imageAlt } from '@/lib/imageAlt'
 import type { SanityImageValue } from '@/lib/sanityImage'
 import TruckLightbox, { type GalleryImage } from '@/components/truck/TruckLightbox'
+import { prefersReducedMotion } from '@/lib/prefersReducedMotion'
 
 /** Tallest the main photo gets; wider-than-tall photos fill the column, taller ones narrow to fit. */
 const MAIN_MAX_HEIGHT = 'min(72vh, 640px)'
@@ -24,10 +25,14 @@ export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
   const [lightbox, setLightbox] = useState<number | null>(null)
   const startX = useRef<number | null>(null)
   const frameRef = useRef<HTMLButtonElement>(null)
+  const [crossfade, setCrossfade] = useState(false)
+
+  useEffect(() => {
+    setCrossfade(!prefersReducedMotion())
+  }, [])
 
   const safeIndex = photos.length ? Math.min(index, photos.length - 1) : 0
   const active = photos[safeIndex]
-  // Frame = the photo's own shape, scaled down to fit the column width or MAIN_MAX_HEIGHT, whichever binds first. No crop, no bars.
   const ratio =
     active?.dimensions?.width && active.dimensions.height ? active.dimensions.width / active.dimensions.height : 4 / 3
 
@@ -85,19 +90,39 @@ export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
             startX.current = null
           }}
         >
-          <SanityImage
-            image={active}
-            alt={imageAlt(active.alt, truckTitle)}
-            sizes="(max-width: 900px) 100vw, 60vw"
-            fill
-            eager
-            // Whole photo, never cropped: it scales down to fit the frame's width or height (object-contain).
-            className="object-contain"
-            style={{ objectPosition: 'center' }}
-          />
+          {crossfade && photos.length > 1
+            ? photos.map((image, photoIndex) =>
+                image.asset?._ref ? (
+                  <SanityImage
+                    key={image.asset._ref}
+                    image={image}
+                    alt={photoIndex === safeIndex ? imageAlt(image.alt, truckTitle) : ''}
+                    sizes="(max-width: 900px) 100vw, 60vw"
+                    fill
+                    eager={photoIndex === safeIndex}
+                    className={dsCn(
+                      'object-contain',
+                      crossfade && 'ds-gallery-crossfade',
+                      photoIndex === safeIndex && 'is-active',
+                    )}
+                    style={{ objectPosition: 'center' }}
+                  />
+                ) : null,
+              )
+            : (
+              <SanityImage
+                image={active}
+                alt={imageAlt(active.alt, truckTitle)}
+                sizes="(max-width: 900px) 100vw, 60vw"
+                fill
+                eager
+                className="object-contain"
+                style={{ objectPosition: 'center' }}
+              />
+            )}
           {photos.length > 1 ? (
             <span
-              className="pointer-events-none absolute bottom-2.5 right-2.5 rounded-ds-sm bg-ds-ink/75 px-2 py-0.5 font-ds-sans text-ds-meta text-ds-surface"
+              className="pointer-events-none absolute bottom-2.5 right-2.5 z-[2] rounded-ds-sm bg-ds-ink/75 px-2 py-0.5 font-ds-sans text-ds-meta text-ds-surface"
               aria-hidden
             >
               {safeIndex + 1} / {photos.length}
@@ -112,7 +137,7 @@ export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
         ) : null}
 
         {photos.length > 1 ? (
-          <div className="flex flex-wrap gap-2" role="list" aria-label="Gallery thumbnails">
+          <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-0.5" role="list" aria-label="Gallery thumbnails">
             {photos.map((image, thumbIndex) => (
               <button
                 key={image.asset?._ref || `thumb-${thumbIndex}`}
@@ -121,7 +146,7 @@ export default function TruckGallery({ photos, truckTitle, sticker }: Props) {
                 aria-label={`Show photo ${thumbIndex + 1}`}
                 aria-current={thumbIndex === safeIndex}
                 className={dsCn(
-                  'relative box-border h-[4.5rem] w-[5.25rem] shrink-0 overflow-hidden rounded-ds-md bg-ds-surface-soft',
+                  'relative box-border h-[4.5rem] w-[5.25rem] shrink-0 snap-start overflow-hidden rounded-ds-md bg-ds-surface-soft',
                   'border-2 motion-safe:transition-colors motion-safe:duration-[var(--duration-ds-fast)]',
                   thumbIndex === safeIndex ? 'border-ds-ink' : 'border-transparent',
                   dsFocusRing,

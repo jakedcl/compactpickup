@@ -122,12 +122,20 @@ export default async function ManufacturerPage({ params }: Props) {
                   <Link
                     href={href}
                     className={dsCn(
-                      "flex min-h-11 flex-col justify-center rounded-ds-md border border-ds-line bg-ds-surface p-4 shadow-ds-card transition-colors hover:border-ds-muted hover:bg-ds-surface-soft",
+                      "st-card group flex min-h-11 flex-col justify-center rounded-ds-md border border-ds-line bg-ds-surface p-4 shadow-ds-card hover:border-ds-muted hover:bg-ds-surface-soft",
                       dsFocusRing,
                     )}
                   >
-                    <span className="text-ds-h2 font-semibold tracking-tight text-ds-ink">
-                      {modelTitle(model.manufacturer?.name, model.title)}
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="text-ds-h2 font-semibold tracking-tight text-ds-ink">
+                        {modelTitle(model.manufacturer?.name, model.title)}
+                      </span>
+                      <span
+                        aria-hidden
+                        className="text-ds-muted motion-safe:transition-transform motion-safe:duration-[var(--duration-ds-fast)] group-hover:translate-x-0.5"
+                      >
+                        →
+                      </span>
                     </span>
                     {years ? (
                       <span className="mt-1 font-ds-mono text-ds-meta text-ds-muted">{years}</span>

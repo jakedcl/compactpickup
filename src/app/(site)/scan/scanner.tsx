@@ -9,6 +9,7 @@ import DemoStage, { type DemoStagePhase } from '@/components/scan/DemoStage'
 import ScanSavePhotoButton from '@/components/scan/ScanSavePhotoButton'
 import { useScanSession } from '@/components/scan/ScanSessionProvider'
 import { Badge, Button, Card, Panel } from '@/components/ui/ds-index'
+import { dsCn } from '@/components/ui/ds-cn'
 import ScanProgressBar from '@/components/ui/ScanProgressBar'
 import {
   ClipError,
@@ -56,6 +57,7 @@ import {
 } from '@/lib/scan/visitor-save-photo'
 import LiveCamera from './live-camera'
 import { ScanTruckSearch } from './scan-truck-search'
+import { useCountUp } from '@/lib/useCountUp'
 import { useMobileDevice } from './use-mobile-device'
 import './scan.css'
 import '@/components/scan/demo.css'
@@ -141,6 +143,11 @@ function setDemoHash(open: boolean) {
   } catch {
     /* The demo view still works without the shareable hash. */
   }
+}
+
+function ScanMatchPercent({ percent }: { percent: number }) {
+  const shown = useCountUp(percent, 400)
+  return <span>Match {shown}%</span>
 }
 
 function UploadIcon() {
@@ -655,7 +662,7 @@ export default function Scanner({
             <>
               {/* Clicking anywhere in the box opens the picker. Drag and drop and paste are window-level, so they work over it too. */}
               <div
-                className="scan-preview scan-preview-empty scan-dropzone"
+                className={dsCn('scan-preview scan-preview-empty scan-dropzone', dragging && 'is-drag')}
                 onClick={() => {
                   if (!busy) chooseInputRef.current?.click()
                 }}
@@ -768,7 +775,7 @@ export default function Scanner({
       {pageStep === 'results' && result ? (
         <section className="scan-page-panel" aria-label="Scan results">
           {visibleMatches.length > 0 ? (
-            <ol className="scan-results">
+            <ol className="scan-results ds-scan-result">
               {visibleMatches.map((match, index) => (
                 <li key={match.id}>
                   <button type="button" className="scan-guess" onClick={() => pickGuess(match, index)}>
@@ -783,7 +790,7 @@ export default function Scanner({
                         <span className="scan-guess-years mt-1 block text-ds-body text-ds-muted">{match.years}</span>
                       ) : null}
                       <span className="scan-guess-match-row mt-2 flex items-baseline justify-between gap-2 text-ds-meta text-ds-muted">
-                        <span>Match {displayPercents[index]}%</span>
+                        <ScanMatchPercent percent={displayPercents[index]} />
                         <span className="scan-guess-more shrink-0" aria-hidden="true">
                           See more
                         </span>

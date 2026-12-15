@@ -24,7 +24,7 @@ export function Skeleton({
       className={dsCn(
         "bg-ds-line/80",
         roundedMap[rounded],
-        "motion-safe:animate-pulse motion-reduce:animate-none",
+        "motion-safe:ds-shimmer motion-reduce:animate-none motion-reduce:bg-ds-line/80",
         className,
       )}
       {...rest}

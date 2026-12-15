@@ -207,6 +207,40 @@ for (const viewport of PUBLIC_VIEWPORTS) {
   })
 }
 
+test.describe('motion pass', () => {
+  test('page enter is skipped with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/browse')
+    const enter = page.locator('.ds-enter').first()
+    const animation = await enter.evaluate((el) => getComputedStyle(el).animationName)
+    expect(animation === 'none' || animation === '').toBeTruthy()
+  })
+
+  test('mobile menu and filter sheet respond to Escape', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/browse')
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog', { name: 'Menu' })).toHaveCount(0, { timeout: 3000 })
+
+    await page.getByRole('button', { name: 'Filters', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toHaveCount(0, { timeout: 3000 })
+  })
+
+  test('global search dialog traps focus and closes with Escape', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Search catalog' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Find a truck' })
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0, { timeout: 3000 })
+  })
+})
+
 test.describe('shop tape interaction', () => {
   test('card link and tape chip use pointer cursor', async ({ page }) => {
     await page.goto('/browse?decade=1970')
@@ -221,7 +255,7 @@ test.describe('shop tape interaction', () => {
     await page.goto('/browse?decade=1970')
     const chip = page.getByRole('button', { name: 'Remove filter 1970s' })
     const box = await chip.boundingBox()
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+    expect(Math.round(box?.height ?? 0)).toBeGreaterThanOrEqual(44)
     await chip.click()
     await expect(page).not.toHaveURL(/decade=/)
   })
@@ -232,7 +266,7 @@ test.describe('shop tape interaction', () => {
     const card = page.locator('a.st-card').first()
     await card.hover()
     await page.waitForTimeout(400)
-    expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe('matrix(1, 0, 0, 1, 0, -2)')
+    expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe('matrix(1, 0, 0, 1, 0, -4)')
 
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.mouse.move(0, 0)

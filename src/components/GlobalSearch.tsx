@@ -165,9 +165,9 @@ export default function GlobalSearch() {
   const showList = status === "ready" && q.trim().length > 0 && suggestions.length > 0;
   const activeId = suggestions[active] ? `${listId}-${suggestions[active].id}` : undefined;
 
-  return open ? (
+  return (
     <Dialog
-      open
+      open={open}
       onClose={close}
       title="Find a truck"
       hideFooter
@@ -255,7 +255,7 @@ export default function GlobalSearch() {
         ) : null}
       </div>
     </Dialog>
-  ) : null;
+  );
 }
 
 export function openGlobalSearch() {

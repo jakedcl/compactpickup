@@ -1,7 +1,15 @@
 'use client'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { CatalogTruckCard } from '@/components/catalog/CatalogTruckCard'
 import { BrowseFilterDropdown } from '@/components/browse/BrowseFilterDropdown'
 import { BrowseTruckTable } from '@/components/browse/BrowseTruckTable'
@@ -15,6 +23,7 @@ import {
   SearchBox,
   TapeTag,
 } from '@/components/ui/ds-index'
+import { dsCn } from '@/components/ui/ds-cn'
 import { readBrowseView, withBrowseViewQuery, type BrowseView } from '@/lib/browseView'
 import { scrollMobileFindFieldToTop } from '@/lib/find-search-focus'
 import { countForFilterOption } from '@/lib/filter-counts'
@@ -84,6 +93,8 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
   const view = useMemo(() => readBrowseView(params), [params])
   const [q, setQ] = useState(filters.q)
   const [sheet, setSheet] = useState(false)
+  const [isPending, startTransition] = useTransition()
+  const [staggerGrid, setStaggerGrid] = useState(true)
   const [suggestOpen, setSuggestOpen] = useState(false)
   const [activeSug, setActiveSug] = useState(0)
   const skipQuery = useRef(false)
@@ -134,7 +145,9 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
   }, [q, params, pathname, router])
 
   function write(next: TruckFilters, layout: BrowseView = view) {
-    router.replace(`${pathname}${withBrowseViewQuery(filtersToQuery(next), layout)}`, { scroll: false })
+    startTransition(() => {
+      router.replace(`${pathname}${withBrowseViewQuery(filtersToQuery(next), layout)}`, { scroll: false })
+    })
   }
 
   function setBrowseView(nextView: BrowseView) {
@@ -211,6 +224,13 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
 
   const countLabel = results.length === 1 ? '1 truck' : `${results.length} trucks`
   const activeId = suggestions[activeSug] ? `${listId}-${suggestions[activeSug].id}` : undefined
+  const resultKey = useMemo(() => filtersToQuery(filters), [filters])
+
+  useEffect(() => {
+    if (!staggerGrid || results.length === 0) return undefined
+    const id = window.setTimeout(() => setStaggerGrid(false), 400)
+    return () => window.clearTimeout(id)
+  }, [staggerGrid, results.length])
 
   const activeChips: Array<{ key: keyof Omit<TruckFilters, 'q'>; value: string; label: string }> = []
   for (const slug of filters.maker) {
@@ -379,7 +399,7 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
                 key={`${chip.key}-${chip.value}`}
                 type="button"
                 aria-label={`Remove filter ${chip.label}`}
-                className="st-chip-button inline-flex min-h-11 items-center rounded-ds-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent"
+                className="st-chip-button ds-chip-enter inline-flex min-h-[44px] items-center rounded-ds-sm focus-visible:ring-2 focus-visible:ring-ds-accent focus-visible:ring-offset-2"
                 onClick={() => flip(chip.key, chip.value)}
               >
                 <TapeTag variant="chip" shape={chip.key === 'decade' ? 'b' : 'a'}>
@@ -398,23 +418,45 @@ export default function BrowseDeck({ trucks }: { trucks: CatalogTruck[] }) {
         ) : null}
 
         <p className="mb-3 text-ds-body text-ds-muted md:text-right" aria-live="polite">
-          <span className="font-semibold text-ds-ink">{countLabel}</span>
+          <span key={resultKey} className="ds-fade-swap-item inline-block font-semibold text-ds-ink">
+            {countLabel}
+          </span>
         </p>
 
         {trucks.length === 0 ? (
           <p className="text-ds-body text-ds-muted">No trucks in the catalog.</p>
         ) : results.length === 0 ? (
-          <p className="text-ds-body text-ds-muted">No trucks match these filters.</p>
-        ) : view === 'table' ? (
-          <BrowseTruckTable trucks={results} />
+          <div className="rounded-ds-md border border-ds-line bg-ds-surface-soft px-4 py-8 text-center">
+            <TapeTag variant="kicker" className="mb-3">
+              No matches
+            </TapeTag>
+            <p className="text-ds-body text-ds-muted">No trucks match these filters.</p>
+            <Button type="button" variant="secondary" className="mt-4" onClick={clearAll}>
+              Clear filters
+            </Button>
+          </div>
         ) : (
-          <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4 md:gap-4">
-            {results.map((truck, index) => (
-              <li key={truck.id}>
-                <CatalogTruckCard truck={truck} priority={index < 4} />
-              </li>
-            ))}
-          </ul>
+          <div className={dsCn(isPending && 'ds-results-pending')} style={{ minHeight: '12rem' }}>
+            {view === 'table' ? (
+              <div key="table" className="ds-view-layer">
+                <BrowseTruckTable trucks={results} />
+              </div>
+            ) : (
+              <ul
+                key={resultKey}
+                className={dsCn(
+                  'm-0 grid list-none grid-cols-2 gap-[var(--space-ds-card-gap)] p-0 md:grid-cols-4',
+                  staggerGrid ? 'ds-stagger' : '',
+                )}
+              >
+                {results.map((truck, index) => (
+                  <li key={truck.id} className={!staggerGrid ? 'ds-fade-swap-item' : undefined}>
+                    <CatalogTruckCard truck={truck} priority={index < 4} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
       </div>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CatalogNotFoundSearch from "@/components/catalog/CatalogNotFoundSearch";
 import { CatalogPageHeader, CatalogPageShell } from "@/components/catalog/CatalogPageShell";
 import { dsCn } from "@/components/ui/ds-cn";
 import { dsFocusRing } from "@/components/ui/ds-focus";
@@ -10,9 +11,10 @@ export default function CatalogNotFound() {
       <CatalogPageHeader
         kicker="404"
         title="Page not found"
-        lede="That URL is not in the catalog. Search or browse to find a truck."
+        lede="That page is not in the catalog. Try a search or pick a starting point below."
       />
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+      <CatalogNotFoundSearch />
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <Link
           href="/"
           className={dsCn(

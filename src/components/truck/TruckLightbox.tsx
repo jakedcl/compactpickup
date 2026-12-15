@@ -54,7 +54,7 @@ export default function TruckLightbox({
 
   return (
   <div
-    className="fixed inset-0 z-[var(--z-ds-dialog)] flex flex-col bg-ds-ink/90 font-ds-sans text-ds-surface"
+    className="ds-lightbox-root fixed inset-0 z-[var(--z-ds-dialog)] flex flex-col bg-ds-ink/90 font-ds-sans text-ds-surface motion-reduce:animate-none"
     role="dialog"
     aria-modal="true"
     aria-label="Photo gallery"
@@ -89,15 +89,17 @@ export default function TruckLightbox({
           ‹
         </IconButton>
       ) : null}
-      <SanityImage
-        image={image}
-        alt={image.alt || 'Truck photo'}
-        sizes="100vw"
-        width={1600}
-        height={1000}
-        className="max-h-[min(70vh,640px)] w-auto max-w-full object-contain"
-        eager
-      />
+      <div className="ds-lightbox-photo">
+        <SanityImage
+          image={image}
+          alt={image.alt || 'Truck photo'}
+          sizes="100vw"
+          width={1600}
+          height={1000}
+          className="max-h-[min(70vh,640px)] w-auto max-w-full object-contain"
+          eager
+        />
+      </div>
       {images.length > 1 ? (
         <IconButton
           type="button"

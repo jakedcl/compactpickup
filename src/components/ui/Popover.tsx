@@ -66,10 +66,11 @@ export function Popover({
           role="dialog"
           aria-label={label}
           className={dsCn(
-            "absolute z-[var(--z-ds-dropdown)] mt-2 min-w-48 rounded-ds-md border border-ds-line bg-ds-surface p-3 shadow-ds-pop",
+            "ds-popover-panel absolute z-[var(--z-ds-dropdown)] mt-2 min-w-48 rounded-ds-md border border-ds-line bg-ds-surface p-3 shadow-ds-pop motion-reduce:transition-none",
             align === "end" ? "right-0" : "left-0",
             panelClassName,
           )}
+          data-state="open"
         >
           {children}
         </div>

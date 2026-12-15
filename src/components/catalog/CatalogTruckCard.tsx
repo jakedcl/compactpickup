@@ -30,7 +30,7 @@ export function CatalogTruckCard({
   return (
     <Link
       href={truck.href}
-      className="st-card group relative block h-full font-ds-sans text-ds-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-accent"
+      className="st-card group relative block h-full font-ds-sans text-ds-ink focus-visible:ring-2 focus-visible:ring-ds-accent focus-visible:ring-offset-2"
     >
       {tape ? (
         <TapeTag variant="corner" shape={tapeShape} hidden>
@@ -53,13 +53,13 @@ export function CatalogTruckCard({
               fill
               cropRatio={0.75}
               priority={priority}
-              className="object-cover"
+              className="st-card-photo object-cover"
             />
           ) : (
             <span className="flex h-full items-center justify-center text-ds-meta text-ds-muted">No photo</span>
           )}
         </div>
-        <div className="space-y-2 p-3 md:p-3.5">
+        <div className="space-y-2 p-3.5 md:p-4">
           <p className="text-ds-meta text-ds-muted">
             {truck.maker}
             {truck.years ? ` · ${truck.years}` : ''}
