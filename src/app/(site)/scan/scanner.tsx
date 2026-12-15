@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import DemoPanel, { type DemoTimings } from '@/components/scan/DemoPanel'
+import DemoSampleRow from '@/components/scan/DemoSampleRow'
 import DemoSampleStrip from '@/components/scan/DemoSampleStrip'
 import DemoStage, { type DemoStagePhase } from '@/components/scan/DemoStage'
 import ScanModeTabs, { type ScanMode } from '@/components/scan/ScanModeTabs'
@@ -131,9 +132,8 @@ async function canvasPreviewUrl(canvas: HTMLCanvasElement): Promise<string> {
 
 const DEMO_HASH = '#demo'
 
-function initialMode(): ScanMode {
-  if (DEMO_SAMPLES.length === 0) return 'own'
-  return typeof window !== 'undefined' && window.location.hash === DEMO_HASH ? 'demo' : 'own'
+function hashMode(): ScanMode {
+  return DEMO_SAMPLES.length > 0 && window.location.hash === DEMO_HASH ? 'demo' : 'own'
 }
 
 export default function Scanner({
@@ -167,7 +167,7 @@ export default function Scanner({
   const [dragging, setDragging] = useState(false)
   const [photoSource, setPhotoSource] = useState<VisitorPhotoSource | null>(null)
   const [modelDownloading, setModelDownloading] = useState(false)
-  const [mode, setMode] = useState<ScanMode>(initialMode)
+  const [mode, setMode] = useState<ScanMode>('own')
   const [sample, setSample] = useState<DemoSample | null>(null)
   const [cropInfo, setCropInfo] = useState<CropInfo | null>(null)
   const [timings, setTimings] = useState<DemoTimings | null>(null)
@@ -502,6 +502,14 @@ export default function Scanner({
   }
 
   useEffect(() => {
+    // The server cannot see the hash, so open the Demo tab after mount to keep hydration clean.
+    const sync = () => setMode(hashMode())
+    sync()
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+
+  useEffect(() => {
     if (mode !== 'demo') return
     // Start the model downloads while the visitor looks at the samples.
     prefetchDetector()
@@ -593,12 +601,17 @@ export default function Scanner({
       ) : idle ? (
         <>
           {device === 'mobile' && mode === 'own' ? (
-            <LiveCamera
-              disabled={busy}
-              onCapture={(shot) => pickFile(shot, 'camera')}
-              onChoosePhoto={() => libraryInputRef.current?.click()}
-              onSystemCamera={() => cameraInputRef.current?.click()}
-            />
+            <>
+              <LiveCamera
+                disabled={busy}
+                onCapture={(shot) => pickFile(shot, 'camera')}
+                onChoosePhoto={() => libraryInputRef.current?.click()}
+                onSystemCamera={() => cameraInputRef.current?.click()}
+              />
+              {DEMO_SAMPLES.length > 0 ? (
+                <DemoSampleRow samples={DEMO_SAMPLES} disabled={busy} onPick={(next) => void pickSample(next)} />
+              ) : null}
+            </>
           ) : (
             <>
               <div className="scan-preview scan-preview-empty">
