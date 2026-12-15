@@ -1,20 +1,20 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { prefersReducedMotion } from '@/lib/prefersReducedMotion'
 
 /** Count from 0 to `target` over `durationMs` (ease-out). Instant when reduced motion. */
 export function useCountUp(target: number, durationMs = 400): number {
-  const [value, setValue] = useState(target)
+  const [value, setValue] = useState(0)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (prefersReducedMotion()) {
       setValue(target)
       return undefined
     }
+    setValue(0)
     const start = performance.now()
     let frame = 0
-    setValue(0)
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / durationMs)
       const eased = 1 - (1 - t) ** 3

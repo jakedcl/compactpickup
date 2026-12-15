@@ -320,8 +320,6 @@
 
   .ds-timeline-row {
     animation: ds-page-enter 260ms var(--ease-ds-out) both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 25%;
   }
 
   .ds-shimmer {
