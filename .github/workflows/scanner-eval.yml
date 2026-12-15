@@ -1,0 +1,53 @@
+name: Scanner eval
+
+on:
+  pull_request:
+    paths:
+      - 'src/lib/clip/**'
+      - 'src/lib/scan/**'
+      - 'src/lib/binder/scan*.ts'
+      - 'src/lib/binder/scan-types.ts'
+      - 'scripts/scanner-eval/**'
+      - 'data/scanner-eval/**'
+      - 'public/models/siglip2-base-ft20261112/**'
+      - '.github/workflows/scanner-eval.yml'
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NEXT_PUBLIC_SANITY_PROJECT_ID: xbw6uf6e
+      NEXT_PUBLIC_SANITY_DATASET: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install numpy
+
+      - run: npm ci
+
+      - name: Cache taught SigLIP ONNX
+        uses: actions/cache@v4
+        with:
+          path: public/models/siglip2-base-ft20261112/onnx/vision_model_q4.onnx
+          key: siglip-vision-q4-${{ hashFiles('public/models/siglip2-base-ft20261112/README.md') }}
+
+      - name: Install taught SigLIP weights
+        env:
+          SIGLIP_VISION_ONNX_URL: https://compactpickup.com/models/siglip2-base-ft20261112/onnx/vision_model_q4.onnx
+        run: npm run install:siglip-vision
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium --with-deps
+
+      - name: Run public eval gate
+        run: bash scripts/scanner-eval/run-public-eval.sh

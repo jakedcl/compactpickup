@@ -1,0 +1,38 @@
+{
+  "pipeline": "siglip2-base-q4-ft20261112+dfine-crop15",
+  "publicSet": {
+    "photos": 131,
+    "slugs": 57,
+    "dev": 95,
+    "holdout": 36
+  },
+  "holdout": {
+    "n": 36,
+    "minTop1": 0.71,
+    "minTop3": 0.79,
+    "top1": 0.7222222222222222,
+    "top3": 0.8055555555555556,
+    "top1Count": 26,
+    "top3Count": 29,
+    "recordedAt": "2026-12-15"
+  },
+  "dev": {
+    "n": 95,
+    "top1": 0.7684210526315789,
+    "top3": 0.8315789473684211,
+    "top1Count": 73,
+    "top3Count": 79,
+    "recordedAt": "2026-12-15"
+  },
+  "confidentMatch": {
+    "shippedCutoff": 0.8,
+    "shippedMargin": 0.02,
+    "holdoutCoverage": 0.7777777777777778,
+    "holdoutPrecision": 0.8571428571428571,
+    "tunedCutoffOnDev": 0.83,
+    "devCoverageAtTuned": 0.8210526315789474,
+    "devPrecisionAtTuned": 0.8589743589743589,
+    "holdoutCoverageAtTuned": 0.7777777777777778,
+    "holdoutPrecisionAtTuned": 0.8571428571428571
+  }
+}

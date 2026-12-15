@@ -157,18 +157,57 @@ After a scan, guesses, Wrong, and Not sure appear inline on `/scan` (no overlay 
 
 Also: same-origin check on both routes, a 64 KB body cap on scans and 4.5 MB on submissions, a sharp pixel limit (40 MP), and strict validation (768 finite numbers).
 
-**Measured server cost per scan** (preview, Nov 10, 2026): about **133 ms** average function time, of which about **7 ms** is the DB query, and about **23 KB** transferred. All the heavy work (the models) runs on the visitor's device, so a scan costs the server almost nothing. Even at the 2,000-scans-per-day site cap (about 60,000 a month), that is roughly 2 hours of function time and 1.4 GB of transfer a month, well within Vercel's free Hobby allowances. Neon work per scan is one small query. Check the current plan limits in the Vercel and Neon dashboards if traffic grows.
+**Cost and latency (measured)**
+
+| Stage | Cost | Latency (typical) |
+|---|---|---|
+| **Browser crop + SigLIP2 fingerprint** | **$0** (runs on the visitor's device; photo stays local until submit) | ~2–4 s after models are cached (D-FINE + taught SigLIP2 q4, one wasm thread) |
+| **`POST /api/scan` (match only)** | ~negligible on Hobby tiers (Nov 10, 2026 preview: **133 ms** function time, **~7 ms** DB, **~23 KB** response) | Dominated by network RTT + cold start; matching is one small pgvector query |
+| **Optional gpt-5-mini second opinion (not shipped)** | **~$0.002 / scan** | **~8 s / scan** |
+
+All heavy vision work stays in the browser, so production inference does not bill OpenAI or another hosted vision API per scan. Even at the **2,000-scans/day** site cap (~60k/month), server time stayed on the order of a couple of hours of function time and ~1.4 GB transfer/month in the Nov 2026 preview measurement.
+
+**Production alerting:** the scheduled GitHub Actions workflow `.github/workflows/scan-api-health.yml` POSTs an intentionally invalid body to `https://compactpickup.com/api/scan` every six hours and fails if the route returns **5xx** (validation errors should stay **4xx**). This is free and caught the class of regressions where `/api/scan` returned 500 for every request (see migration `008_scanner_rate_routes.sql`).
 
 ## How well it works (evaluation)
 
-### Method
+Two held-out sets are tracked. Always note which table a number comes from.
 
-- **Held-out test set:** 100 photos of 50 catalog trucks from 96 Bring a Trailer listings, mostly sellers' phone shots, at mixed angles. The right answer comes from the listing title plus a visual check. None are in the DB (sha256 checked). One photo showed the same physical truck as a DB photo and is excluded, so **99 are scored**. Not covered (no listings): b-1, b-3, i-series, maverick, mitsubishi-raider, suzuki-equator, p100. The photos are third-party and are **not** in this repo.
-- Fingerprints are made with the real browser code in headless Chrome, then scored with an exact copy of the server matching.
-- Metrics: **top-1** (first guess right), **top-3** (right truck among the top 3 ranked; the popup may hide guesses when scores are far apart), **top-5**, **make** (first guess has the right manufacturer), and how often the first card is labeled Closest (a confident match) and how often that is right.
-- **DB leave-one-out:** each DB photo is scored against all the others. Flattering, because many DB photos are near-duplicates.
+### Private Bring a Trailer set (not in repo)
 
-### Model history
+- **99 photos**, 50 truck models, from 96 Bring a Trailer listings (seller phone shots). Labels from listing titles plus visual check. Sha256-checked against the DB; one duplicate of an approved photo dropped.
+- Does **not** cover every catalog slug (no usable listings for some trucks).
+- Fingerprints: shipped browser pipeline in headless Chromium; scoring: `scripts/scanner-eval/score.py` (same matching as `/api/scan`).
+
+### Public Wikimedia set (in repo)
+
+- **131 photos**, **all 57** catalog `truck_slug` classes, sourced from [Wikimedia Commons](https://commons.wikimedia.org/) only (**CC0, CC-BY, CC-BY-SA, or public domain**). Manifest, attribution, and ~640px JPEGs live in `data/scanner-eval/public/` (see `data/scanner-eval/public/README.md`).
+- **Split:** deterministic ~20% holdout — `holdout` when `sha256(photoId)[0] % 5 === 0` (95 dev / 36 holdout for the Dec 2025 refresh). Not hand-picked.
+- **Reference DB fingerprints:** `data/scanner-eval/reference/db.f32` (2,017 approved production fingerprints exported from Neon; no R2 photos).
+- **CI gate:** `.github/workflows/scanner-eval.yml` on scanner-touching PRs — embed holdout photos, score against `db.f32`, fail if top-1 or top-3 falls below `data/scanner-eval/baseline.json`.
+
+**Public holdout results (taught SigLIP2 + D-FINE, pipeline `siglip2-base-q4-ft20261112+dfine-crop15`, Dec 2025 refresh):**
+
+| Split | n | Top-1 | Top-3 | Make (top-1) |
+|---|---|---|---|---|
+| **Holdout** | 36 | **26/36 (72.2%)** | **29/36 (80.6%)** | **83.3%** |
+| Dev (for tuning only) | 95 | 73/95 (76.8%) | 79/95 (83.2%) | — |
+
+License mix in the public set: **46** public domain / CC0, **51** CC-BY-SA, **34** CC-BY.
+
+**Confident match threshold (`SCAN_MATCH_MIN_SIMILARITY` / margin 0.02)** — when the UI labels the first card **Closest** vs **Closest guess**:
+
+| Cutoff | Set | Coverage (fires / n) | Precision (right when fired) |
+|---|---|---|---|
+| **0.80 (shipped)** | Public holdout | **28/36 (77.8%)** | **85.7%** (24/28) |
+| **0.83 (tuned on dev, ≥85% precision)** | Dev | 78/95 (82.1%) | 85.9% (67/78) |
+| **0.83 (same, evaluated)** | Public holdout | 28/36 (77.8%) | 85.7% (24/28) |
+
+For comparison on the **private** set with the **shipped 0.80 / 0.02** threshold: **62%** coverage, **88.5%** precision (untaught SigLIP2 + crop row below). Tuning on the public dev split did not beat the shipped cutoff on public holdout in Dec 2025; the shipped values remain the default.
+
+Metrics glossary: **top-1** first guess correct; **top-3** truth in the top three ranked trucks (the popup may show fewer rows when score gaps are large); **make** same manufacturer on the first guess; **confident** uses the cutoff/margin above (separate from adaptive 1–3 visible rows).
+
+### Model history (private BaT holdout, 99 photos)
 
 | Pipeline | Top-1 | Top-3 | Top-5 | Make | Confident: fires / right |
 |---|---|---|---|---|---|
@@ -177,11 +216,9 @@ Also: same-origin check on both routes, a 64 KB body cap on scans and 4.5 MB on 
 | **SigLIP2-base q4 + D-FINE crop on both sides (shipped baseline)** | **72.7%** | **92.9%** | **98.0%** | **76.8%** | **62%, 88.5% right** |
 | **Taught SigLIP2-base q4 + same crop (current, run 20261112-1138)** | **90/99** | **98/99** | **99/99** | **92/99** | **79 confident-right, 2 confident-wrong** |
 
-Held-out exam for the taught model: Python `onnxruntime`, 2020-photo library, live matching rules (Nov 12, 2026). Untaught live baseline on the same rules: 79/99 top-1, 93/99 top-3, 55 confident-right, 5 confident-wrong.
+Held-out exam for the taught model: Python `onnxruntime`, ~2,020-photo library, live matching rules (Nov 12, 2026). The vision weights are a taught SigLIP2-base q4 ONNX artifact served from this site; they are not documented here as end-user training instructions.
 
-Current pipeline, DB leave-one-out: re-run after re-fingerprinting. The confident match cutoff (0.80 / 0.02) is unchanged; revisit displayed percents after the new score distribution is live.
-
-Other things that were measured on the same set:
+Other things that were measured on the **private** set:
 - CLIP at full precision: 54% top-3.
 - A trained linear probe on SigLIP: 81% top-1, not shipped.
 - gpt-5-mini as a second opinion on SigLIP's top 10: 84% top-1 and 96% top-3, at about $0.002 and 8 s per scan. Not shipped, because of the no-charges rule.
@@ -191,20 +228,23 @@ The crop helps most on what the test set has little of: far-away shots and lette
 
 ### Re-running the eval
 
-The scripts are in `scripts/scanner-eval/`:
+**Public set (recommended, reproduces CI):**
 
-1. Put your held-out photos anywhere outside the repo. Write `queries.txt` (one image path per line) and `query_labels.txt` (the true truck slug per line, same order).
-2. Fingerprint them with the shipped pipeline:
-   ```sh
-   CHROME_PATH=/usr/bin/google-chrome node scripts/scanner-eval/embed.mjs queries.txt queries.f32
-   ```
-   (`CHROME_PATH` is optional. Without it, Playwright's Chromium is used: `npx playwright install chromium`.)
-3. Get the DB side. Either export `id, truck_slug, embedding_siglip` for approved photos from Neon, or download the approved photos and run `embed.mjs` on them. Save the vectors as float32 (768 per row) in `db.f32` and the slugs in `db_labels.txt`.
-4. Score with the same matching as production:
-   ```sh
-   python scripts/scanner-eval/score.py db.f32 db_labels.txt queries.f32 query_labels.txt [makes.json]
-   ```
-   Keep the constants at the top of `score.py` in sync with `scan.ts`.
+```sh
+SIGLIP_VISION_ONNX_URL='https://compactpickup.com/models/siglip2-base-ft20261112/onnx/vision_model_q4.onnx' npm run install:siglip-vision
+npx playwright install chromium
+pip install numpy
+bash scripts/scanner-eval/run-public-eval.sh   # checks data/scanner-eval/baseline.json
+```
+
+**Custom held-out photos** (third-party OK; keep them out of the repo):
+
+1. `queries.txt` + `query_labels.txt` (one path and one `truck_slug` per line).
+2. `node scripts/scanner-eval/embed.mjs queries.txt queries.f32` (Playwright Chromium or `CHROME_PATH`).
+3. DB side: `data/scanner-eval/reference/db.f32` + `db_labels.txt`, or export with `DATABASE_URL=… node scripts/scanner-eval/export-db-embeddings.mjs ./out`.
+4. `python scripts/scanner-eval/score.py db.f32 db_labels.txt queries.f32 query_labels.txt [makes.json]` — use `--check data/scanner-eval/baseline.json` for a CI-style gate on the public holdout slices.
+
+Keep the constants at the top of `score.py` in sync with `scan.ts`.
 
 ## Changing the model or the crop safely
 

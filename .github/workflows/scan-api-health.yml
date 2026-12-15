@@ -1,0 +1,29 @@
+name: Scan API health
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST /api/scan should not 5xx on validation errors
+        run: |
+          set -euo pipefail
+          code="$(curl -sS -o /tmp/scan-body.txt -w '%{http_code}' \
+            -X POST 'https://compactpickup.com/api/scan' \
+            -H 'Content-Type: application/json' \
+            -H 'Origin: https://compactpickup.com' \
+            --data '{"pipeline":"stale-test","embedding":[]}')"
+          echo "HTTP $code"
+          cat /tmp/scan-body.txt
+          if [ "$code" -ge 500 ]; then
+            echo "::error:: /api/scan returned $code (expected 4xx for invalid body)"
+            exit 1
+          fi
+          if [ "$code" -lt 400 ]; then
+            echo "::error:: /api/scan returned $code (expected 4xx for invalid body)"
+            exit 1
+          fi
