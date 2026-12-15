@@ -1,7 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
+import { dsCn } from '@/components/ui/ds-cn'
 import {
   IMAGE_QUALITY,
   blurDataUrl,
@@ -40,6 +41,7 @@ export default function SanityImage({
   height,
   cropRatio,
 }: SanityImageProps) {
+  const [loaded, setLoaded] = useState(false)
   if (!image.asset?._ref) return null
 
   const blur = blurDataUrl(image)
@@ -53,12 +55,15 @@ export default function SanityImage({
       alt={alt}
       sizes={sizes}
       quality={IMAGE_QUALITY}
-      className={className}
+      className={dsCn(className, loaded && 'ds-image-loaded')}
       style={{ objectPosition: hotspotPosition(image), ...style }}
       {...(priority ? { priority: true } : { loading: eager ? 'eager' as const : 'lazy' as const })}
       placeholder={blur ? 'blur' : 'empty'}
       blurDataURL={blur}
-      onLoad={onLoad}
+      onLoad={() => {
+        setLoaded(true)
+        onLoad?.()
+      }}
       {...(fill
         ? { fill: true }
         : { width: frameWidth, height: frameHeight })}

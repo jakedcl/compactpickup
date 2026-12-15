@@ -122,10 +122,10 @@ export default function TruckDetail({
         </div>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[1.45fr_1fr] lg:gap-8">
-          <div className="min-w-0 space-y-10">
+          <div className="ds-stagger min-w-0 space-y-10">
             {article.overview.length > 0 ? (
-              <section className="space-y-3">
-                <h2 className="font-ds-sans text-ds-h2 font-semibold tracking-tight text-ds-ink">Overview</h2>
+              <section className="space-y-4">
+                <h2 className="mb-4 mt-10 font-ds-sans text-ds-h2 font-semibold tracking-tight text-ds-ink first:mt-0">Overview</h2>
                 <div className="space-y-3">
                   <PortableText value={article.overview} components={catalogPortableTextComponents()} />
                 </div>
@@ -142,7 +142,7 @@ export default function TruckDetail({
             />
           </div>
 
-          <div className="min-w-0 space-y-10">
+          <div className="ds-stagger min-w-0 space-y-10">
             <RelatedTrucks truck={truckModel} relatedCatalog={relatedCatalog} />
             <SourceList sources={truckModel.sources} />
           </div>

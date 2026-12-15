@@ -40,10 +40,7 @@ export default function TruckTimelineCard({ truck }: { truck: TimelineTruck }) {
   return (
     <Link
       href={`/${truck.manufacturer.slug.current}/${truck.slug.current}`}
-      className={dsCn(
-        'group flex h-full flex-col overflow-hidden rounded-ds-md border border-ds-line bg-ds-surface shadow-ds-card transition-colors hover:border-ds-muted',
-        dsFocusRing,
-      )}
+      className={dsCn('st-card group relative flex h-full flex-col overflow-hidden rounded-ds-md border border-ds-line bg-ds-surface shadow-ds-card', dsFocusRing)}
     >
       <span className="relative aspect-[4/3] w-full overflow-hidden bg-ds-surface-soft">
         {currentImage?.asset?._ref ? (
@@ -53,15 +50,15 @@ export default function TruckTimelineCard({ truck }: { truck: TimelineTruck }) {
             fill
             cropRatio={0.75}
             sizes="(max-width: 800px) 46vw, 320px"
-            className="object-cover transition-transform duration-ds-base ease-ds-out motion-safe:group-hover:scale-[1.02]"
+            className="st-card-photo object-cover"
           />
         ) : (
           <span className="flex h-full items-center justify-center text-ds-meta text-ds-muted">No photo</span>
         )}
       </span>
-      <span className="flex flex-col gap-0.5 p-3 md:p-4">
+      <span className="flex flex-col gap-0.5 p-3.5 md:p-4">
         {meta ? <span className="font-ds-mono text-ds-meta text-ds-muted">{meta}</span> : null}
-        <span className="text-ds-body font-semibold text-ds-ink">
+        <span className="text-ds-h3 font-semibold text-ds-ink">
           {modelTitle(truck.manufacturer.name, truck.title)}
         </span>
       </span>

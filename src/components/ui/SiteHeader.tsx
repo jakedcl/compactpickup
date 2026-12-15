@@ -9,6 +9,7 @@ import { SearchGlyph } from '@/components/CatalogSearchSuggest'
 import { BottomSheet, Button, IconButton, TapeTag } from '@/components/ui/ds-index'
 import { dsCn } from '@/components/ui/ds-cn'
 import { dsFocusRing } from '@/components/ui/ds-focus'
+import { useHeaderScroll } from '@/components/ui/useHeaderScroll'
 
 const NAV = [
   { href: '/browse', label: 'Browse' },
@@ -23,20 +24,23 @@ function NavLink({
   label,
   active,
   onNavigate,
+  className,
 }: {
   href: string
   label: string
   active?: boolean
   onNavigate?: () => void
+  className?: string
 }) {
   return (
     <Link
       href={href}
       onClick={onNavigate}
       className={dsCn(
-        'relative inline-flex min-h-11 items-center rounded-ds-md px-2 text-ds-body transition-colors',
+        'relative inline-flex min-h-11 items-center rounded-ds-md px-2 text-ds-body transition-colors duration-[var(--duration-ds-fast)]',
         dsFocusRing,
         active ? 'font-medium text-ds-ink' : 'text-ds-muted hover:text-ds-ink',
+        className,
       )}
       aria-current={active ? 'page' : undefined}
     >
@@ -49,6 +53,7 @@ function NavLink({
 export default function SiteHeader() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
+  const scrolled = useHeaderScroll()
   const home = pathname === '/'
 
   if (pathname === '/game') {
@@ -85,7 +90,8 @@ export default function SiteHeader() {
     <>
       <header
         data-site-shell="header"
-        className="sticky top-0 z-[var(--z-ds-sticky)] border-b border-ds-line bg-ds-surface/90 font-ds-sans text-ds-ink backdrop-blur-md"
+        data-scrolled={scrolled}
+        className="ds-header-shadow sticky top-0 z-[var(--z-ds-sticky)] border-b border-ds-line bg-ds-surface/90 font-ds-sans text-ds-ink backdrop-blur-md"
       >
         <div className="mx-auto flex h-[60px] max-w-[1240px] items-center gap-4 px-4 md:gap-5 md:px-8">
           <Link
@@ -154,7 +160,7 @@ export default function SiteHeader() {
       </header>
 
       <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu">
-        <nav className="flex flex-col gap-1" aria-label="Mobile">
+        <nav className="ds-menu-stagger flex flex-col gap-1" aria-label="Mobile">
           {NAV.map((item) => (
             <NavLink
               key={item.href}
@@ -162,6 +168,7 @@ export default function SiteHeader() {
               label={item.label}
               active={isActive(item.href)}
               onNavigate={() => setMenuOpen(false)}
+              className="min-h-12 text-base"
             />
           ))}
         </nav>

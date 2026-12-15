@@ -9,6 +9,7 @@ import DemoStage, { type DemoStagePhase } from '@/components/scan/DemoStage'
 import ScanSavePhotoButton from '@/components/scan/ScanSavePhotoButton'
 import { useScanSession } from '@/components/scan/ScanSessionProvider'
 import { Badge, Button, Card, Panel } from '@/components/ui/ds-index'
+import { dsCn } from '@/components/ui/ds-cn'
 import ScanProgressBar from '@/components/ui/ScanProgressBar'
 import {
   ClipError,
@@ -655,7 +656,7 @@ export default function Scanner({
             <>
               {/* Clicking anywhere in the box opens the picker. Drag and drop and paste are window-level, so they work over it too. */}
               <div
-                className="scan-preview scan-preview-empty scan-dropzone"
+                className={dsCn('scan-preview scan-preview-empty scan-dropzone', dragging && 'is-drag')}
                 onClick={() => {
                   if (!busy) chooseInputRef.current?.click()
                 }}
@@ -768,7 +769,7 @@ export default function Scanner({
       {pageStep === 'results' && result ? (
         <section className="scan-page-panel" aria-label="Scan results">
           {visibleMatches.length > 0 ? (
-            <ol className="scan-results">
+            <ol className="scan-results ds-scan-result">
               {visibleMatches.map((match, index) => (
                 <li key={match.id}>
                   <button type="button" className="scan-guess" onClick={() => pickGuess(match, index)}>

@@ -17,7 +17,6 @@ import {
   type GameStill,
 } from '@/lib/gameDeck'
 import { displayModelTitle } from '@/lib/makes'
-import { prefersReducedMotion } from '@/lib/prefersReducedMotion'
 
 const shellClass = 'mx-auto w-full max-w-[860px] px-4 py-6 pb-10 md:py-8'
 
@@ -37,11 +36,8 @@ export default function NameThatTruck({ stills }: { stills: GameStill[] }) {
   const [flash, setFlash] = useState<'right' | 'wrong' | null>(null)
   const lock = useRef(false)
   const correctRef = useRef('')
-  const [motion, setMotion] = useState(false)
-
   useEffect(() => {
     setBest(readBestStreak())
-    setMotion(!prefersReducedMotion())
   }, [])
 
   useEffect(() => {
@@ -207,7 +203,7 @@ export default function NameThatTruck({ stills }: { stills: GameStill[] }) {
           <span
             key={item.asset?._ref ?? itemIndex}
             className={dsCn(
-              'h-1.5 flex-1 rounded-ds-pill bg-ds-line',
+              'ds-progress-fill h-1.5 flex-1 rounded-ds-pill bg-ds-line motion-safe:transition-colors motion-safe:duration-[var(--duration-ds-base)]',
               itemIndex < index && 'bg-ds-accent',
               itemIndex === index && 'bg-ds-ink',
             )}
@@ -220,18 +216,18 @@ export default function NameThatTruck({ stills }: { stills: GameStill[] }) {
           'h-[min(32vh,240px)] min-h-[168px] md:h-[min(42vh,420px)]',
           flash === 'right' && 'ring-4 ring-ds-success',
           flash === 'wrong' && 'ring-4 ring-ds-danger',
-          flash && motion && 'motion-safe:animate-pulse',
         )}
       >
         {still?.asset?._ref ? (
           <SanityImage
+            key={still.asset._ref ?? index}
             image={still}
             alt={truckStillAlt(still.alt, still)}
             sizes="(max-width: 800px) 100vw, 860px"
             fill
             cropRatio={0.625}
             eager
-            className="object-cover"
+            className="ds-game-photo object-cover"
           />
         ) : null}
       </div>
@@ -247,8 +243,9 @@ export default function NameThatTruck({ stills }: { stills: GameStill[] }) {
               className={dsCn(
                 'flex min-h-14 w-full items-center gap-3 rounded-ds-md border border-ds-line bg-ds-surface px-3 text-left text-ds-body font-medium text-ds-ink',
                 dsFocusRing,
+                'motion-safe:active:scale-[0.98]',
                 'hover:bg-ds-surface-soft disabled:cursor-default',
-                right && 'border-ds-success bg-ds-success-soft',
+                right && 'border-ds-success bg-ds-success-soft motion-safe:ds-game-answer-right',
                 wrong && 'border-ds-danger bg-ds-danger-soft',
                 dim && 'opacity-45',
               )}

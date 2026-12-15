@@ -42,7 +42,7 @@ export default function ManufacturerProfile({ manufacturer }: { manufacturer: Ma
       <Panel variant="soft" className="p-4 md:p-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-start">
           {logo?.asset?._ref ? (
-            <div className="flex h-20 w-32 shrink-0 items-center justify-center rounded-ds-md border border-ds-line bg-ds-surface p-3">
+            <div className="ds-fade-swap-item flex h-20 w-32 shrink-0 items-center justify-center rounded-ds-md border border-ds-line bg-ds-surface p-3">
               <SanityImage
                 image={logo}
                 alt={`${manufacturer.name} logo`}

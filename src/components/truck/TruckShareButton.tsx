@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react'
 import { Button } from '@/components/ui/ds-index'
+import { dsCn } from '@/components/ui/ds-cn'
 
 type TruckShareButtonProps = {
   title: string
@@ -56,8 +57,10 @@ export function TruckShareButton({ title, url }: TruckShareButtonProps) {
       <span
         role="status"
         aria-live="polite"
-        className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-ds-sm border border-ds-line bg-ds-surface px-2 py-1 text-ds-meta font-medium text-ds-ink shadow-ds-card motion-safe:transition-opacity"
-        style={{ opacity: copied ? 1 : 0 }}
+        className={dsCn(
+          'ds-share-toast pointer-events-none absolute -top-9 left-1/2 z-10 whitespace-nowrap rounded-ds-sm border border-ds-line bg-ds-surface px-2 py-1 text-ds-meta font-medium text-ds-ink shadow-ds-card motion-reduce:transition-none',
+          copied && 'is-visible',
+        )}
       >
         {copied ? 'Link copied' : ''}
       </span>

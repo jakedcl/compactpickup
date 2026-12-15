@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import SanityImage from '@/components/SanityImage'
 import { dsCn } from '@/components/ui/ds-cn'
@@ -41,7 +42,9 @@ function RelatedCard({
             cropRatio={4 / 3}
             className="object-cover"
           />
-        ) : null}
+        ) : (
+          <Image src="/truck-icon.png" alt="" width={40} height={40} className="m-auto opacity-40" unoptimized />
+        )}
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-ds-meta text-ds-muted">{relation}</p>

@@ -63,7 +63,7 @@ export default async function TimelinePage() {
         <p className="text-ds-body text-ds-muted">No trucks in the timeline yet.</p>
       ) : null}
       {timelineData.map((group) => (
-        <section key={group.decade} className="mb-10 last:mb-0" aria-labelledby={`decade-${group.decade}`}>
+        <section key={group.decade} className="ds-timeline-row mb-10 last:mb-0" aria-labelledby={`decade-${group.decade}`}>
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <h2 id={`decade-${group.decade}`} className="text-ds-h2 font-semibold tracking-tight text-ds-ink">
               {group.decade}

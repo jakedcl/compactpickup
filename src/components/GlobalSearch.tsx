@@ -165,7 +165,9 @@ export default function GlobalSearch() {
   const showList = status === "ready" && q.trim().length > 0 && suggestions.length > 0;
   const activeId = suggestions[active] ? `${listId}-${suggestions[active].id}` : undefined;
 
-  return open ? (
+  if (!open) return null;
+
+  return (
     <Dialog
       open
       onClose={close}
@@ -255,7 +257,7 @@ export default function GlobalSearch() {
         ) : null}
       </div>
     </Dialog>
-  ) : null;
+  );
 }
 
 export function openGlobalSearch() {
