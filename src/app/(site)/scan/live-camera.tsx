@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { Button } from '@/components/ui/ds-index'
 import { prefetchDetector, prefetchSiglip } from '@/lib/clip/browser'
 import {
   cameraFailureFromError,
@@ -19,8 +18,6 @@ import {
 type Props = {
   /** Shutter still as a JPEG. The camera is already off when this runs. */
   onCapture: (file: File) => void
-  /** Opens the photo library picker. A successful pick unmounts this component, which stops the camera. */
-  onChoosePhoto: () => void
   /** Last resort when there is no live camera: the system camera file input. */
   onSystemCamera: () => void
   disabled?: boolean
@@ -44,7 +41,7 @@ function stopStream(stream: MediaStream | null) {
  * Mobile Scan mode viewfinder: rear camera in the 1:1 scan box, a stamp-blue framing guide and a
  * shutter. Frames and the still stay in the browser; the still is the full native frame (the crop step trims) and goes to the existing `pickFile`.
  */
-export default function LiveCamera({ onCapture, onChoosePhoto, onSystemCamera, disabled = false }: Props) {
+export default function LiveCamera({ onCapture, onSystemCamera, disabled = false }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const requestId = useRef(0)
@@ -204,60 +201,46 @@ export default function LiveCamera({ onCapture, onChoosePhoto, onSystemCamera, d
   const showRetry = canRetryCamera(state) && state !== 'blocked'
 
   return (
-    <>
-      <div className={`scan-preview scan-live${live ? ' is-live' : ' scan-preview-empty'}`} data-camera-state={state}>
-        <video
-          ref={videoRef}
-          className="scan-live-video"
-          aria-label="Live camera preview"
-          autoPlay
-          muted
-          playsInline
-          hidden={!live}
-          onLoadedData={() => setFrameReady(true)}
-        />
-        {live ? (
-          <div className="scan-live-guide" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-        ) : null}
-        {state === 'blocked' ? (
-          <button type="button" className="scan-live-tap" disabled={disabled} onClick={() => void startCamera(true)}>
-            {LIVE_CAMERA_COPY.blocked}
-          </button>
-        ) : null}
-        {message ? <p role="status">{message}</p> : null}
-      </div>
-
+    <div className={`scan-preview scan-live${live ? ' is-live' : ' scan-preview-empty'}`} data-camera-state={state}>
+      <video
+        ref={videoRef}
+        className="scan-live-video"
+        aria-label="Live camera preview"
+        autoPlay
+        muted
+        playsInline
+        hidden={!live}
+        onLoadedData={() => setFrameReady(true)}
+      />
+      {live ? (
+        <div className="scan-live-guide" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+      ) : null}
       {state === 'blocked' ? (
-        <div className="scan-actions is-single">
-          <Button type="button" variant="secondary" fullWidth disabled={disabled} onClick={onChoosePhoto}>
-            Choose photo
-          </Button>
-        </div>
-      ) : (
-        <div className="scan-actions">
-          {state === 'no-camera' ? (
-            <Button type="button" variant="primary" fullWidth disabled={disabled} onClick={onSystemCamera}>
-              Take photo
-            </Button>
-          ) : showRetry ? (
-            <Button type="button" variant="primary" fullWidth disabled={disabled} onClick={() => void startCamera(true)}>
-              Try again
-            </Button>
-          ) : (
-            <Button type="button" variant="primary" fullWidth disabled={!shutterReady} onClick={() => void capture()}>
-              Take photo
-            </Button>
-          )}
-          <Button type="button" variant="secondary" fullWidth disabled={disabled} onClick={onChoosePhoto}>
-            Choose photo
-          </Button>
-        </div>
+        <button type="button" className="scan-live-tap" disabled={disabled} onClick={() => void startCamera(true)}>
+          {LIVE_CAMERA_COPY.blocked}
+        </button>
+      ) : null}
+      {message ? <p role="status">{message}</p> : null}
+      {showRetry ? (
+        <button type="button" className="scan-live-retry" disabled={disabled} onClick={() => void startCamera(true)}>
+          Try again
+        </button>
+      ) : state === 'blocked' ? null : (
+        <button
+          type="button"
+          className="scan-shutter"
+          aria-label="Take photo"
+          disabled={state === 'no-camera' ? disabled : !shutterReady}
+          onClick={() => (state === 'no-camera' ? onSystemCamera() : void capture())}
+        >
+          <span className="scan-shutter-dot" aria-hidden="true" />
+        </button>
       )}
-    </>
+    </div>
   )
 }

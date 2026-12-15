@@ -6,7 +6,6 @@ import DemoPanel, { type DemoTimings } from '@/components/scan/DemoPanel'
 import DemoSampleRow from '@/components/scan/DemoSampleRow'
 import DemoSampleStrip from '@/components/scan/DemoSampleStrip'
 import DemoStage, { type DemoStagePhase } from '@/components/scan/DemoStage'
-import ScanModeTabs, { type ScanMode } from '@/components/scan/ScanModeTabs'
 import ScanSavePhotoButton from '@/components/scan/ScanSavePhotoButton'
 import { useScanSession } from '@/components/scan/ScanSessionProvider'
 import { Badge, Button, Card, Panel } from '@/components/ui/ds-index'
@@ -132,8 +131,36 @@ async function canvasPreviewUrl(canvas: HTMLCanvasElement): Promise<string> {
 
 const DEMO_HASH = '#demo'
 
-function hashMode(): ScanMode {
-  return DEMO_SAMPLES.length > 0 && window.location.hash === DEMO_HASH ? 'demo' : 'own'
+function hashDemoOpen(): boolean {
+  return DEMO_SAMPLES.length > 0 && window.location.hash === DEMO_HASH
+}
+
+function setDemoHash(open: boolean) {
+  try {
+    window.history.replaceState(null, '', open ? `/scan${DEMO_HASH}` : '/scan')
+  } catch {
+    /* The demo view still works without the shareable hash. */
+  }
+}
+
+function UploadIcon() {
+  return (
+    <svg
+      width="30"
+      height="30"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="9" cy="10" r="1.8" />
+      <path d="m21 16-5-5-8 8" />
+    </svg>
+  )
 }
 
 export default function Scanner({
@@ -167,7 +194,8 @@ export default function Scanner({
   const [dragging, setDragging] = useState(false)
   const [photoSource, setPhotoSource] = useState<VisitorPhotoSource | null>(null)
   const [modelDownloading, setModelDownloading] = useState(false)
-  const [mode, setMode] = useState<ScanMode>('own')
+  const [demoOpen, setDemoOpen] = useState(false)
+  const [pasteKey, setPasteKey] = useState('Ctrl')
   const [sample, setSample] = useState<DemoSample | null>(null)
   const [cropInfo, setCropInfo] = useState<CropInfo | null>(null)
   const [timings, setTimings] = useState<DemoTimings | null>(null)
@@ -492,29 +520,30 @@ export default function Scanner({
     }
   }, [device, pickFile])
 
-  function changeMode(next: ScanMode) {
-    setMode(next)
-    try {
-      window.history.replaceState(null, '', next === 'demo' ? `/scan${DEMO_HASH}` : '/scan')
-    } catch {
-      /* The tab still works without the shareable hash. */
-    }
+  function changeDemoOpen(next: boolean) {
+    setDemoOpen(next)
+    setDemoHash(next)
   }
 
   useEffect(() => {
-    // The server cannot see the hash, so open the Demo tab after mount to keep hydration clean.
-    const sync = () => setMode(hashMode())
+    // The server cannot see the hash, so open the demo samples after mount to keep hydration clean.
+    const sync = () => setDemoOpen(hashDemoOpen())
     sync()
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
 
   useEffect(() => {
-    if (mode !== 'demo') return
+    // Mac keyboards paste with Command, everything else with Control.
+    if (/Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)) setPasteKey('⌘')
+  }, [])
+
+  useEffect(() => {
+    if (!demoOpen) return
     // Start the model downloads while the visitor looks at the samples.
     prefetchDetector()
     prefetchSiglip()
-  }, [mode])
+  }, [demoOpen])
 
   async function pickSample(next: DemoSample) {
     try {
@@ -565,8 +594,6 @@ export default function Scanner({
     hasResult: Boolean(result && visibleMatches.length > 0 && pageStep === 'results'),
   })
 
-  const emptyCopy = device === 'mobile' ? 'Take or choose a photo' : 'Drop a photo here'
-
   const displayPercents = assignVisibleScanDisplayPercents(visibleMatches)
   const resultsEmptyMessage = result
     ? scanResultsEmptyMessage(result.matches.length, visibleMatches.length)
@@ -574,7 +601,10 @@ export default function Scanner({
 
   function onScanAnother() {
     goToFreshScan()
-    router.push(mode === 'demo' ? `/scan${DEMO_HASH}` : '/scan')
+    // A demo sample goes back to the sample grid. Any other photo goes back to the normal picker.
+    const backToDemo = demoOpen && photoSource === 'sample'
+    setDemoOpen(backToDemo)
+    router.push(backToDemo ? `/scan${DEMO_HASH}` : '/scan')
   }
 
   return (
@@ -586,11 +616,11 @@ export default function Scanner({
       ) : null}
 
       <Panel variant="outline" className="scan-panel !gap-3">
-      {idle && DEMO_SAMPLES.length > 0 ? (
-        <ScanModeTabs mode={mode} onChange={changeMode} disabled={busy} />
-      ) : null}
-      {idle && mode === 'demo' && DEMO_SAMPLES.length > 0 ? (
+      {idle && demoOpen && DEMO_SAMPLES.length > 0 ? (
         <>
+          <Button type="button" variant="secondary" fullWidth disabled={busy} onClick={() => changeDemoOpen(false)}>
+            {device === 'mobile' ? 'Back to camera' : 'Back to upload'}
+          </Button>
           <DemoSampleStrip samples={DEMO_SAMPLES} disabled={busy} onPick={(next) => void pickSample(next)} />
           {showStatus ? (
             <p className="scan-status" role="status">
@@ -600,31 +630,72 @@ export default function Scanner({
         </>
       ) : idle ? (
         <>
-          {device === 'mobile' && mode === 'own' ? (
+          {device === 'mobile' ? (
             <>
               <LiveCamera
                 disabled={busy}
                 onCapture={(shot) => pickFile(shot, 'camera')}
-                onChoosePhoto={() => libraryInputRef.current?.click()}
                 onSystemCamera={() => cameraInputRef.current?.click()}
               />
+              <div className="scan-actions">
+                <Button type="button" variant="primary" fullWidth disabled={busy} onClick={() => libraryInputRef.current?.click()}>
+                  Choose photo
+                </Button>
+                {DEMO_SAMPLES.length > 0 ? (
+                  <Button type="button" variant="secondary" fullWidth disabled={busy} onClick={() => changeDemoOpen(true)}>
+                    Try a demo
+                  </Button>
+                ) : null}
+              </div>
               {DEMO_SAMPLES.length > 0 ? (
                 <DemoSampleRow samples={DEMO_SAMPLES} disabled={busy} onPick={(next) => void pickSample(next)} />
               ) : null}
             </>
-          ) : (
+          ) : device === 'desktop' ? (
             <>
-              <div className="scan-preview scan-preview-empty">
-                <p>{device === 'unknown' ? 'Preparing camera controls' : emptyCopy}</p>
-              </div>
-              {device === 'desktop' ? (
-                <div className="scan-actions is-single">
-                  <Button type="button" variant="primary" fullWidth disabled={busy} onClick={() => chooseInputRef.current?.click()}>
+              {/* Clicking anywhere in the box opens the picker. Drag and drop and paste are window-level, so they work over it too. */}
+              <div
+                className="scan-preview scan-preview-empty scan-dropzone"
+                onClick={() => {
+                  if (!busy) chooseInputRef.current?.click()
+                }}
+              >
+                <div className="scan-dropzone-inner" aria-hidden="true" />
+                <div className="scan-dropzone-content">
+                  <span className="scan-dropzone-icon">
+                    <UploadIcon />
+                  </span>
+                  <span className="scan-dropzone-title">Drop a photo here</span>
+                  <span className="scan-dropzone-hint">
+                    or paste with <kbd>{pasteKey}</kbd>
+                    <kbd>V</kbd>
+                  </span>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={busy}
+                    className="scan-dropzone-button"
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      chooseInputRef.current?.click()
+                    }}
+                  >
                     Choose photo
+                  </Button>
+                </div>
+              </div>
+              {DEMO_SAMPLES.length > 0 ? (
+                <div className="scan-actions is-single">
+                  <Button type="button" variant="secondary" fullWidth disabled={busy} onClick={() => changeDemoOpen(true)}>
+                    Try a demo
                   </Button>
                 </div>
               ) : null}
             </>
+          ) : (
+            <div className="scan-preview scan-preview-empty">
+              <p>Preparing camera controls</p>
+            </div>
           )}
           <p className="scan-idle-intro scan-small-print font-ds-sans text-ds-body text-ds-muted">
             {displayStoredAllCaps(SCAN_IDLE_INTRO_COPY)}

@@ -11,7 +11,7 @@ export default function DemoSampleStrip({
   onPick: (sample: DemoSample) => void
 }) {
   return (
-    <div className="demo-strip" role="tabpanel" aria-labelledby="scan-tab-demo">
+    <div className="demo-strip" role="region" aria-label="Demo samples">
       <p className="demo-strip-intro">
         No truck photo handy? Pick a sample. It goes through the same scanner, on your device.
       </p>
