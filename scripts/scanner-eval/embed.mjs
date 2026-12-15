@@ -11,7 +11,8 @@
 import { build } from 'esbuild'
 import { chromium } from '@playwright/test'
 import { createServer } from 'node:http'
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { createReadStream } from 'node:fs'
+import { mkdtemp, readFile, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -54,6 +55,20 @@ const server = createServer(async (req, res) => {
   if (url.pathname === '/img' && Number.isInteger(index) && paths[index]) {
     try {
       return res.writeHead(200).end(await readFile(path.resolve(root, paths[index])))
+    } catch {
+      return res.writeHead(404).end()
+    }
+  }
+  if (url.pathname.startsWith('/models/')) {
+    const filePath = path.join(root, 'public', url.pathname)
+    try {
+      const info = await stat(filePath)
+      if (!info.isFile()) return res.writeHead(404).end()
+      const ext = path.extname(filePath)
+      const type =
+        ext === '.json' ? 'application/json' : ext === '.onnx' ? 'application/octet-stream' : 'application/octet-stream'
+      res.writeHead(200, { 'content-type': type })
+      return createReadStream(filePath).pipe(res)
     } catch {
       return res.writeHead(404).end()
     }
