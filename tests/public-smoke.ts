@@ -42,13 +42,21 @@ async function waitForStreamedRouteContent(page: Page) {
       }
 
       const path = window.location.pathname
-      if (path === '/browse' && !document.getElementById('truck-search')) return false
-      if (path === '/timeline' && document.querySelectorAll('.ds-timeline-row').length === 0) {
-        return false
+      if (path === '/browse') {
+        if (!document.getElementById('truck-search')) return false
+        const isTable = new URLSearchParams(window.location.search).get('view') === 'table'
+        if (isTable) {
+          if (document.querySelectorAll('table tbody tr').length < 5) return false
+          if (document.documentElement.scrollHeight < 1500) return false
+        } else {
+          if (document.querySelectorAll('a.st-card').length < 4) return false
+          if (document.documentElement.scrollHeight < 2000) return false
+        }
       }
-      if (path === '/browse' || path === '/timeline') {
+      if (path === '/timeline') {
+        if (document.querySelectorAll('.ds-timeline-row').length === 0) return false
         if (document.documentElement.scrollHeight < 2000) return false
-        if (document.images.length < 10) return false
+        if (document.querySelectorAll('.ds-timeline-row img').length < 4) return false
       }
 
       for (const img of document.images) {
