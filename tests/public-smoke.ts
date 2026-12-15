@@ -30,7 +30,7 @@ export const PUBLIC_VIEWPORTS = [
 
 export const SCREENSHOT_ROOT = path.join('tests', 'output', 'screenshots')
 
-/** Next may still hide streamed route HTML in `div#S:*` at `load`; wait before measuring scroll/images. */
+/** Wait until streamed route HTML and loading.tsx shells are replaced before scroll/images. */
 async function waitForStreamedRouteContent(page: Page) {
   await page.waitForFunction(
     () => {
@@ -40,6 +40,25 @@ async function waitForStreamedRouteContent(page: Page) {
         const style = getComputedStyle(el)
         if (style.display === 'none' || style.visibility === 'hidden') return false
       }
+
+      const path = window.location.pathname
+      if (path === '/browse') {
+        if (!document.getElementById('truck-search')) return false
+        const isTable = new URLSearchParams(window.location.search).get('view') === 'table'
+        if (isTable) {
+          if (document.querySelectorAll('table tbody tr').length < 5) return false
+          if (document.documentElement.scrollHeight < 1500) return false
+        } else {
+          if (document.querySelectorAll('a.st-card').length < 4) return false
+          if (document.documentElement.scrollHeight < 2000) return false
+        }
+      }
+      if (path === '/timeline') {
+        if (document.querySelectorAll('.ds-timeline-row').length === 0) return false
+        if (document.documentElement.scrollHeight < 2000) return false
+        if (document.querySelectorAll('.ds-timeline-row img').length < 4) return false
+      }
+
       for (const img of document.images) {
         if (img.complete) continue
         let node: HTMLElement | null = img.parentElement
@@ -62,10 +81,15 @@ async function loadImagesOnPage(page: Page) {
   await page.evaluate(async () => {
     const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
     const step = Math.max(window.innerHeight, 200)
-    const maxY = document.documentElement.scrollHeight
-    for (let y = 0; y <= maxY; y += step) {
-      window.scrollTo(0, y)
-      await delay(40)
+    let maxY = document.documentElement.scrollHeight
+    for (let pass = 0; pass < 4; pass++) {
+      for (let y = 0; y <= maxY; y += step) {
+        window.scrollTo(0, y)
+        await delay(40)
+      }
+      const next = document.documentElement.scrollHeight
+      if (next <= maxY) break
+      maxY = next
     }
     window.scrollTo(0, 0)
     const imgs = Array.from(document.images)

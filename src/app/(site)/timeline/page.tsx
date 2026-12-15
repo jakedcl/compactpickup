@@ -62,11 +62,10 @@ export default async function TimelinePage() {
       {!failed && timelineData.length === 0 ? (
         <p className="text-ds-body text-ds-muted">No trucks in the timeline yet.</p>
       ) : null}
-      {timelineData.map((group, index) => (
+      {timelineData.map((group) => (
         <section
           key={group.decade}
           className="ds-timeline-row mb-10 last:mb-0"
-          style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}
           aria-labelledby={`decade-${group.decade}`}
         >
           <div className="mb-4 flex flex-wrap items-center gap-2">
