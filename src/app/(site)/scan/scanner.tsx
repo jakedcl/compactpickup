@@ -57,6 +57,7 @@ import {
 } from '@/lib/scan/visitor-save-photo'
 import LiveCamera from './live-camera'
 import { ScanTruckSearch } from './scan-truck-search'
+import { useCountUp } from '@/lib/useCountUp'
 import { useMobileDevice } from './use-mobile-device'
 import './scan.css'
 import '@/components/scan/demo.css'
@@ -142,6 +143,11 @@ function setDemoHash(open: boolean) {
   } catch {
     /* The demo view still works without the shareable hash. */
   }
+}
+
+function ScanMatchPercent({ percent }: { percent: number }) {
+  const shown = useCountUp(percent, 400)
+  return <span>Match {shown}%</span>
 }
 
 function UploadIcon() {
@@ -784,7 +790,7 @@ export default function Scanner({
                         <span className="scan-guess-years mt-1 block text-ds-body text-ds-muted">{match.years}</span>
                       ) : null}
                       <span className="scan-guess-match-row mt-2 flex items-baseline justify-between gap-2 text-ds-meta text-ds-muted">
-                        <span>Match {displayPercents[index]}%</span>
+                        <ScanMatchPercent percent={displayPercents[index]} />
                         <span className="scan-guess-more shrink-0" aria-hidden="true">
                           See more
                         </span>

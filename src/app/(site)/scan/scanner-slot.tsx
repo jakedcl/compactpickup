@@ -3,10 +3,11 @@
 import dynamic from 'next/dynamic'
 import { useScanSession } from '@/components/scan/ScanSessionProvider'
 import type { ScanCatalogTruck } from '@/lib/binder/scan-types'
+import ScannerChunkLoading from './ScannerChunkLoading'
 
 const Scanner = dynamic(() => import('./scanner'), {
   ssr: false,
-  loading: () => <p role="status">Loading the scanner</p>,
+  loading: () => <ScannerChunkLoading />,
 })
 
 export default function ScannerSlot(props: {
