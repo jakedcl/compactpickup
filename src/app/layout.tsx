@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://compactpickup.com'),
+  metadataBase: new URL('https://compactpickup.dcldev.com'),
   title: { default: 'Compact Pickup', template: '%s' },
   description: "A field guide to compact and mid-size pickup trucks",
   openGraph: rootOpenGraph,

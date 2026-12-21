@@ -13,9 +13,9 @@ jobs:
         run: |
           set -euo pipefail
           code="$(curl -sS -o /tmp/scan-body.txt -w '%{http_code}' \
-            -X POST 'https://compactpickup.com/api/scan' \
+            -X POST 'https://compactpickup.dcldev.com/api/scan' \
             -H 'Content-Type: application/json' \
-            -H 'Origin: https://compactpickup.com' \
+            -H 'Origin: https://compactpickup.dcldev.com' \
             --data '{"pipeline":"stale-test","embedding":[]}')"
           echo "HTTP $code"
           cat /tmp/scan-body.txt

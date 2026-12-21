@@ -2,7 +2,7 @@
 
 A catalog of compact and mid-size pickup trucks sold in the U.S. It started as a React class project and grew into a full Next.js app with a CMS. The public UI uses a Marketplace design system: tokens in `src/styles/tokens.css`, UI primitives in `src/components/ui/` (import via `@/components/ui/ds-index`), Geist typography, and a light catalog layout, with a small Shop Tape identity on top (yellow masking tape, blue die-cut stickers and a stamp; see [docs/internal/shop-tape/README.md](docs/internal/shop-tape/README.md)). Preview every primitive at `/styleguide` (noindex, not in the sitemap).
 
-Live at [compactpickup.com](https://compactpickup.com).
+Live at [compactpickup.dcldev.com](https://compactpickup.dcldev.com).
 
 <p>
   <img src="docs/home.webp" alt="Compact Pickup home page on a phone: search, Scan a truck button and the truck slideshow" width="300">

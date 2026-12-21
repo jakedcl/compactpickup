@@ -1,6 +1,6 @@
 # AGENTS.md — compactpickup
 
-Catalog of compact and mid-size pickup trucks sold in the U.S., with a Marketplace design system (Geist, light catalog UI) and the Shop Tape identity: yellow masking tape (the only yellow), blue `#0033CC` stickers and one stamp. Started as a CSC436 React class project. Live at compactpickup.com.
+Catalog of compact and mid-size pickup trucks sold in the U.S., with a Marketplace design system (Geist, light catalog UI) and the Shop Tape identity: yellow masking tape (the only yellow), blue `#0033CC` stickers and one stamp. Started as a CSC436 React class project. Live at compactpickup.dcldev.com.
 
 ## Stack
 - Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4.

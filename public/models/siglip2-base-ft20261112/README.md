@@ -23,4 +23,4 @@ SIGLIP_VISION_ONNX_URL='https://…' npm run install:siglip-vision
 
 `220d474a3a1261059c8f66b133e04cb76666ecadd0dc6e225ca24a735366e91b`
 
-Visitors load the weights from `https://compactpickup.com/models/siglip2-base-ft20261112/onnx/vision_model_q4.onnx` (browser cache on). D-FINE still loads from Hugging Face.
+Visitors load the weights from `https://compactpickup.dcldev.com/models/siglip2-base-ft20261112/onnx/vision_model_q4.onnx` (browser cache on). D-FINE still loads from Hugging Face.

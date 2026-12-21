@@ -43,7 +43,7 @@ jobs:
 
       - name: Install taught SigLIP weights
         env:
-          SIGLIP_VISION_ONNX_URL: https://compactpickup.com/models/siglip2-base-ft20261112/onnx/vision_model_q4.onnx
+          SIGLIP_VISION_ONNX_URL: https://compactpickup.dcldev.com/models/siglip2-base-ft20261112/onnx/vision_model_q4.onnx
         run: npm run install:siglip-vision
 
       - name: Install Playwright Chromium

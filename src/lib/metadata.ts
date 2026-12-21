@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { urlFor, type SanityImageValue } from '@/lib/sanityImage'
 
-export const SITE_ORIGIN = 'https://compactpickup.com'
+export const SITE_ORIGIN = 'https://compactpickup.dcldev.com'
 
 /** Default social image (Next.js file-based `src/app/opengraph-image.png`). */
 export const DEFAULT_OG_IMAGE = {

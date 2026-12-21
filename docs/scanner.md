@@ -168,7 +168,7 @@ Also: same-origin check on both routes, a 64 KB body cap on scans and 4.5 MB on 
 
 All heavy vision work stays in the browser, so production inference does not bill OpenAI or another hosted vision API per scan. Even at the **2,000-scans/day** site cap (~60k/month), server time stayed on the order of a couple of hours of function time and ~1.4 GB transfer/month in the Nov 2026 preview measurement.
 
-**Production alerting:** the scheduled GitHub Actions workflow `.github/workflows/scan-api-health.yml` POSTs an intentionally invalid body to `https://compactpickup.com/api/scan` every six hours and fails if the route returns **5xx** (validation errors should stay **4xx**). This is free and caught the class of regressions where `/api/scan` returned 500 for every request (see migration `008_scanner_rate_routes.sql`).
+**Production alerting:** the scheduled GitHub Actions workflow `.github/workflows/scan-api-health.yml` POSTs an intentionally invalid body to `https://compactpickup.dcldev.com/api/scan` every six hours and fails if the route returns **5xx** (validation errors should stay **4xx**). This is free and caught the class of regressions where `/api/scan` returned 500 for every request (see migration `008_scanner_rate_routes.sql`).
 
 ## How well it works (evaluation)
 
@@ -232,7 +232,7 @@ The crop helps most on what the test set has little of: far-away shots and lette
 **Public set (recommended, reproduces CI):**
 
 ```sh
-SIGLIP_VISION_ONNX_URL='https://compactpickup.com/models/siglip2-base-ft20261112/onnx/vision_model_q4.onnx' npm run install:siglip-vision
+SIGLIP_VISION_ONNX_URL='https://compactpickup.dcldev.com/models/siglip2-base-ft20261112/onnx/vision_model_q4.onnx' npm run install:siglip-vision
 npx playwright install chromium
 pip install numpy
 bash scripts/scanner-eval/run-public-eval.sh   # checks data/scanner-eval/baseline.json
