@@ -21,7 +21,7 @@ Only CC0, CC-BY, CC-BY-SA, and public-domain files pass license checks. If a cat
 
 ```sh
 # Install taught SigLIP weights first (see public/models/siglip2-base-ft20261112/README.md)
-SIGLIP_VISION_ONNX_URL='https://compactpickup.com/models/…/vision_model_q4.onnx' npm run install:siglip-vision
+SIGLIP_VISION_ONNX_URL='https://compactpickup.dcldev.com/models/…/vision_model_q4.onnx' npm run install:siglip-vision
 bash scripts/scanner-eval/run-public-eval.sh
 ```
 

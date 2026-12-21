@@ -9,7 +9,7 @@ type Props = {
   siteUrl?: string
 }
 
-export default function TruckJsonLd({ truck, manufacturerSlug, modelSlug, siteUrl = 'https://compactpickup.com' }: Props) {
+export default function TruckJsonLd({ truck, manufacturerSlug, modelSlug, siteUrl = 'https://compactpickup.dcldev.com' }: Props) {
   const name = displayModelTitle(truck.manufacturer?.name, truck.title)
   const description = cleanText(truck.summary)
   const path = `/${manufacturerSlug}/${modelSlug}`
