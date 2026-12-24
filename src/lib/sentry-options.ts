@@ -39,6 +39,26 @@ export function sentryEnabled(): boolean {
   return Boolean(sentryDsn())
 }
 
+/** Sentry `environment`: browser reads NEXT_PUBLIC_* inlined at build from `next.config` `env`. */
+export function sentryEnvironment(): string | undefined {
+  return (
+    process.env.SENTRY_ENVIRONMENT ||
+    process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ||
+    process.env.VERCEL_ENV ||
+    process.env.NODE_ENV
+  )
+}
+
+/** Sentry `release`: browser reads NEXT_PUBLIC_* inlined at build from `next.config` `env`. */
+export function sentryRelease(): string | undefined {
+  return (
+    process.env.SENTRY_RELEASE ||
+    process.env.NEXT_PUBLIC_SENTRY_RELEASE ||
+    process.env.VERCEL_GIT_COMMIT_SHA ||
+    process.env.GITHUB_SHA
+  )
+}
+
 export function scrubSentryEvent<T extends Event>(event: T): T | null {
   if (event.message) event.message = scrubText(event.message)
 
@@ -51,9 +71,7 @@ export function scrubSentryEvent<T extends Event>(event: T): T | null {
   if (event.request) {
     delete event.request.cookies
     delete event.request.data
-    if (typeof event.request.query_string === 'string') {
-      event.request.query_string = scrubText(event.request.query_string)
-    }
+    delete event.request.query_string
     if (event.request.headers) {
       const headers: Record<string, string> = {}
       for (const [key, value] of Object.entries(event.request.headers)) {
@@ -91,16 +109,8 @@ export function sentryInitOptions() {
     sendDefaultPii: false as const,
     tracesSampleRate: 0,
     sendClientReports: false,
-    environment:
-      process.env.SENTRY_ENVIRONMENT ||
-      process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ||
-      process.env.VERCEL_ENV ||
-      process.env.NODE_ENV,
-    release:
-      process.env.SENTRY_RELEASE ||
-      process.env.NEXT_PUBLIC_SENTRY_RELEASE ||
-      process.env.VERCEL_GIT_COMMIT_SHA ||
-      process.env.GITHUB_SHA,
+    environment: sentryEnvironment(),
+    release: sentryRelease(),
     dataCollection: {
       userInfo: false as const,
       cookies: false as const,

@@ -10,6 +10,11 @@ const traceExclude = [
 ]
 
 const nextConfig: NextConfig = {
+  // Vercel system env vars are not in the browser bundle unless mapped here (AGENTS.md: literal process.env names).
+  env: {
+    NEXT_PUBLIC_SENTRY_ENVIRONMENT: process.env.VERCEL_ENV,
+    NEXT_PUBLIC_SENTRY_RELEASE: process.env.VERCEL_GIT_COMMIT_SHA,
+  },
   serverExternalPackages: ['pg', 'sharp', '@huggingface/transformers', 'onnxruntime-node'],
   outputFileTracingExcludes: {
     '/scan': traceExclude,
