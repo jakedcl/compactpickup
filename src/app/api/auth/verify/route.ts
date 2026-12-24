@@ -4,6 +4,7 @@ import { clientIp, readJsonObject, stringField } from '@/lib/binder/http'
 import { VERIFY_MESSAGE, verifyLoginCode } from '@/lib/binder/login'
 import { isSameOrigin } from '@/lib/binder/origin'
 import { setSessionCookie } from '@/lib/binder/session-cookie'
+import { captureServerException } from '@/lib/sentry-report'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -38,8 +39,9 @@ export async function POST(request: Request) {
     }
     await setSessionCookie(admin)
     return NextResponse.json({ ok: true }, { headers: { 'cache-control': 'no-store' } })
-  } catch {
+  } catch (error) {
     console.error('binder: login verify failed')
+    captureServerException(error, { area: 'binder-auth', operation: 'verify-code' })
     return NextResponse.json({ ok: false, message: VERIFY_MESSAGE }, { status: 401 })
   }
 }
