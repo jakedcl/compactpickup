@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const traceExclude = [
   'node_modules/@huggingface/transformers/**',
@@ -9,6 +10,11 @@ const traceExclude = [
 ]
 
 const nextConfig: NextConfig = {
+  // Vercel system env vars are not in the browser bundle unless mapped here (AGENTS.md: literal process.env names).
+  env: {
+    NEXT_PUBLIC_SENTRY_ENVIRONMENT: process.env.VERCEL_ENV,
+    NEXT_PUBLIC_SENTRY_RELEASE: process.env.VERCEL_GIT_COMMIT_SHA,
+  },
   serverExternalPackages: ['pg', 'sharp', '@huggingface/transformers', 'onnxruntime-node'],
   outputFileTracingExcludes: {
     '/scan': traceExclude,
@@ -64,4 +70,26 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const uploadSourceMaps = Boolean(process.env.SENTRY_AUTH_TOKEN);
+
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !uploadSourceMaps,
+  telemetry: false,
+  sourcemaps: {
+    disable: !uploadSourceMaps,
+  },
+  widenClientFileUpload: uploadSourceMaps,
+  errorHandler(err) {
+    console.warn(`Sentry source maps upload skipped: ${err.message}`);
+  },
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    excludeTracing: true,
+    excludeReplayIframe: true,
+    excludeReplayShadowDom: true,
+    excludeReplayWorker: true,
+  },
+});

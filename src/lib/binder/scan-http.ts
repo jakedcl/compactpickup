@@ -17,6 +17,7 @@ import {
   type SubmitDeps,
 } from '@/lib/binder/scan'
 import { SCAN_CONSENT_VALUE, SCAN_FIELDS, toScanTruck, type ScanCatalogTruck } from '@/lib/binder/scan-types'
+import { captureServerException, reportScannerApiFailure } from '@/lib/sentry-report'
 
 const PHOTO_TYPES = new Set([
   '',
@@ -136,11 +137,15 @@ export async function scanPost(request: Request, deps: ScanDeps = defaultScanDep
   }
   try {
     const result = await runScan(embedding.vector, scannerClientIp(request), deps)
-    if (!result.ok) return json({ ok: false, error: result.error, message: result.message }, result.status)
+    if (!result.ok) {
+      reportScannerApiFailure(result.error, result.message, 'scanner')
+      return json({ ok: false, error: result.error, message: result.message }, result.status)
+    }
     return json({ ok: true, ...result.outcome })
   } catch (error) {
     const name = error instanceof Error ? error.name : 'Error'
     console.error(`scanner: match failed (${name})`)
+    captureServerException(error, { area: 'scanner', operation: 'match' })
     return json({ ok: false, error: 'offline', message: 'Signal lost. The scanner did not answer.' }, 500)
   }
 }
@@ -206,11 +211,15 @@ export async function submitPost(request: Request, deps: SubmitDeps = defaultSub
       },
       deps,
     )
-    if (!result.ok) return json({ ok: false, error: result.error, message: result.message }, result.status)
+    if (!result.ok) {
+      reportScannerApiFailure(result.error, result.message, 'scanner-submit')
+      return json({ ok: false, error: result.error, message: result.message }, result.status)
+    }
     return json({ ok: true, outcome: result.outcome })
   } catch (error) {
     const name = error instanceof Error ? error.name : 'Error'
     console.error(`scanner: submit failed (${name})`)
+    captureServerException(error, { area: 'scanner-submit', operation: 'submit' })
     return json({ ok: false, error: 'offline', message: 'Signal lost. The photo was not stored.' }, 500)
   }
 }

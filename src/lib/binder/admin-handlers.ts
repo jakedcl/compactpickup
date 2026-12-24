@@ -1,4 +1,5 @@
 import { getSession } from '@/lib/binder/session-cookie'
+import { captureServerException } from '@/lib/sentry-report'
 import { isSameOrigin } from '@/lib/binder/origin'
 import { query, withPooledClient } from '@/lib/binder/db'
 import { readJsonObject } from '@/lib/binder/http'
@@ -245,6 +246,7 @@ export async function handlePhotoList(
     })
   } catch (error) {
     console.error(`binder: photo list failed (${error instanceof Error ? error.name : 'Error'})`)
+    captureServerException(error, { area: 'admin', operation: 'photo-list' })
     return json({ error: 'The photos did not load.' }, 500)
   }
 }
@@ -295,6 +297,7 @@ export async function handlePhotoReview(
     return json({ ok: true, id: decision.id, status: decision.status })
   } catch (error) {
     console.error(`binder: review update failed (${error instanceof Error ? error.name : 'Error'})`)
+    captureServerException(error, { area: 'admin', operation: 'photo-review' })
     return json({ error: 'The photo was not updated.' }, 500)
   }
 }
@@ -320,6 +323,7 @@ export async function handlePhotoStatus(
     })
   } catch (error) {
     console.error(`binder: status update failed (${error instanceof Error ? error.name : 'Error'})`)
+    captureServerException(error, { area: 'admin', operation: 'photo-status' })
     return json({ error: 'The photos were not updated.' }, 500)
   }
 }
@@ -384,6 +388,7 @@ export async function handlePhotoPatch(
     return json({ ok: true })
   } catch (error) {
     console.error(`binder: photo update failed (${error instanceof Error ? error.name : 'Error'})`)
+    captureServerException(error, { area: 'admin', operation: 'photo-patch' })
     return json({ error: 'The photo was not updated.' }, 500)
   }
 }
@@ -424,6 +429,7 @@ export async function handleEmbeddings(
     return json({ updated, skipped })
   } catch (error) {
     console.error(`binder: embedding save failed (${error instanceof Error ? error.name : 'Error'})`)
+    captureServerException(error, { area: 'admin', operation: 'photo-embeddings' })
     return json({ error: 'The fingerprint was not saved.' }, 500)
   }
 }
@@ -493,6 +499,7 @@ export async function handlePhotoImage(
     })
   } catch (error) {
     console.error(`binder: photo read failed (${error instanceof Error ? error.name : 'Error'})`)
+    captureServerException(error, { area: 'admin', operation: 'photo-image' })
     return new Response('The photo did not load.', { status: 500, headers: { 'cache-control': 'no-store' } })
   }
 }
@@ -573,6 +580,7 @@ export async function handleUpload(
   } catch (error) {
     console.error(`binder: upload failed (${error instanceof Error ? error.name : 'Error'})`)
     if (isImageDecodeError(error)) return json({ error: 'That file is not a photo.' }, 400)
+    captureServerException(error, { area: 'admin-upload', operation: 'upload' })
     return json({ error: 'The photo did not upload.' }, 500)
   }
 }
@@ -607,6 +615,7 @@ export async function handleTrucks(
     return json({ trucks: list, faces })
   } catch (error) {
     console.error(`binder: truck list failed (${error instanceof Error ? error.name : 'Error'})`)
+    captureServerException(error, { area: 'admin', operation: 'trucks' })
     return json({ error: 'The truck list did not load.' }, 500)
   }
 }
@@ -673,6 +682,7 @@ export async function handleCoverage(
     return json({ target: APPROVED_TARGET, trucks: sortCoverage(rows) })
   } catch (error) {
     console.error(`binder: coverage failed (${error instanceof Error ? error.name : 'Error'})`)
+    captureServerException(error, { area: 'admin', operation: 'coverage' })
     return json({ error: 'The shooting list did not load.' }, 500)
   }
 }
@@ -692,6 +702,7 @@ export async function handleSanitySync(
     return json(await sync(parsed.skipRefs))
   } catch (error) {
     console.error(`binder: sanity sync failed (${error instanceof Error ? error.name : 'Error'})`)
+    captureServerException(error, { area: 'admin', operation: 'sanity-sync' })
     return json({ error: 'The Sanity import did not finish.' }, 500)
   }
 }
