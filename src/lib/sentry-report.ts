@@ -3,7 +3,7 @@ import 'server-only'
 import * as Sentry from '@sentry/nextjs'
 import { sentryEnabled } from '@/lib/sentry-options'
 
-export type SentryArea = 'scanner' | 'scanner-submit' | 'binder-auth' | 'admin-upload' | 'admin'
+export type SentryArea = 'scanner' | 'scanner-submit' | 'binder-auth' | 'admin-upload' | 'admin' | 'mcp'
 
 /** Visitor-facing scanner outcomes that are not bugs and should not create Sentry noise. */
 export const SCANNER_EXPECTED_ERROR_CODES = new Set([

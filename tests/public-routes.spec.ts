@@ -124,6 +124,15 @@ for (const viewport of PUBLIC_VIEWPORTS) {
       const gallery = page.locator('figure').filter({ has: page.getByText(/via Wikimedia Commons/) })
       await gallery.screenshot({ path: path.join(dir, 'truck-hero-credit.png') })
     })
+
+    test('mcp playground result screenshot', async ({ page }) => {
+      await page.goto('/mcp', { waitUntil: 'load' })
+      await page.getByRole('button', { name: 'Run tool' }).click()
+      await expect(page.getByText('Formatted result')).toBeVisible({ timeout: 20_000 })
+      const dir = path.join(SCREENSHOT_ROOT, viewport.id)
+      mkdirSync(dir, { recursive: true })
+      await page.screenshot({ path: path.join(dir, 'mcp-playground.png'), fullPage: true })
+    })
   })
 }
 
@@ -140,6 +149,7 @@ const BUDGETS: Array<{ name: string; path: string; budget: Budget; turbo?: boole
   { name: 'timeline', path: '/timeline', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
   { name: 'game', path: '/game', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
   { name: 'scan', path: '/scan', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
+  { name: 'mcp', path: '/mcp', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
   { name: 'styleguide', path: '/styleguide', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
   { name: '404', path: '/subaru/__compactpickup-phase0-missing__', budget: { tape: 2, pins: 0, sticker: 0, stamp: 0, total: 2 } },
 ]
