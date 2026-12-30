@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { dsCn } from '@/components/ui/ds-cn'
@@ -57,9 +58,24 @@ export default function SiteFooter() {
             </p>
           </div>
         </div>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-ds-line pt-4 text-ds-meta">
-          <span>© {new Date().getFullYear()} Compact Pickup</span>
-          <span>Every spec sourced on model pages</span>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-ds-line pt-4 text-ds-meta">
+          <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 gap-y-2">
+            <span>© {new Date().getFullYear()} Compact Pickup</span>
+            <span>Every spec sourced on model pages</span>
+          </div>
+          <a
+            href="https://dcldev.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Site by DCL Dev"
+            className={dsCn(
+              'flex shrink-0 items-center opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:opacity-100',
+              dsFocusRing,
+              'rounded-ds-sm',
+            )}
+          >
+            <Image src="/by-dcldev.png" alt="" width={70} height={50} className="block h-auto w-[70px]" />
+          </a>
         </div>
       </div>
     </footer>
