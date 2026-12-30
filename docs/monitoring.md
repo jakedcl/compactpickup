@@ -7,12 +7,12 @@ Compact Pickup uses [Sentry](https://sentry.io) for **error events only**: crash
 | Captured | Not captured |
 | --- | --- |
 | Uncaught React errors (route `error.tsx` and root `global-error.tsx`) | Validation errors, wrong codes, missing consent |
-| Unhandled server/route errors via Next instrumentation | Rate limits, origin blocks, `stale_model` reload prompts |
+| Unhandled server/route errors via Next instrumentation | Rate limits (scanner and catalog MCP), origin blocks, `stale_model` reload prompts |
 | Scanner match/submit **throws** and handled `offline` outcomes | Session Replay, performance traces, feedback widget |
 | Binder auth **unexpected** failures when sending or verifying codes | Request bodies, cookies, auth headers, query strings |
 | Admin/binder API **500** paths (upload, review, list, sync, etc.) | Photo bytes, embeddings, or fingerprints in event payloads |
 
-Each server-side report is tagged with `area` (for example `scanner`, `scanner-submit`, `binder-auth`, `admin-upload`, `admin`) so issues group by subsystem in interviews or incident review.
+Each server-side report is tagged with `area` (for example `scanner`, `scanner-submit`, `binder-auth`, `admin-upload`, `admin`, `mcp`) so issues group by subsystem in interviews or incident review.
 
 ## Architecture
 

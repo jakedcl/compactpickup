@@ -19,6 +19,7 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
   { name: 'not-found', path: '/subaru/__compactpickup-phase0-missing__', status: 404 },
   { name: 'game', path: '/game', status: 200 },
   { name: 'scan', path: '/scan', status: 200 },
+  { name: 'mcp', path: '/mcp', status: 200 },
   { name: 'styleguide', path: '/styleguide', status: 200 },
   { name: 'styleguide-shop-tape', path: '/styleguide/shop-tape', status: 200 },
 ]

@@ -5,6 +5,7 @@ const ROOT_ROUTES = new Set([
   'game',
   'scan',
   'timeline',
+  'mcp',
   'studio',
   'binder',
   'api',

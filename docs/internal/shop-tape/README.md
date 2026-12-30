@@ -23,7 +23,7 @@ Card tape and card stickers are **not capped**: every card shows a year tape whe
 | Home | 2 (kicker, nav) | 0 | 0 | 2 |
 | Browse | 2 (kicker, nav) + filter chips | 0 | 0 | 2 + chips |
 | Truck page | 2 (kicker, nav) | 1 (Turbo, from data) | 1 (hidden below 640px) | 4 |
-| Maker, timeline, game, scan, 404, error, styleguide | 2 | 0 | 0 | 2 |
+| Maker, timeline, game, scan, mcp, 404, error, styleguide | 2 | 0 | 0 | 2 |
 
 First viewport (not counting cards): at most 4 at 1440x900, at most 3 at 390x844. If it feels like too much, the knob is `CatalogTruckCard`: stop passing the tape or sticker for some cards.
 

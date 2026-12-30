@@ -12,6 +12,7 @@ const FOOTER_NAV = [
   { href: '/#makers', label: 'Makers' },
   { href: '/game', label: 'Game' },
   { href: '/scan', label: 'Scan' },
+  { href: '/mcp', label: 'Catalog MCP' },
 ] as const
 
 export default function SiteFooter() {

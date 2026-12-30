@@ -4,7 +4,7 @@ import { SITE_ORIGIN } from '@/lib/metadata'
 
 export const revalidate = 3600
 
-const STATIC_PATHS = ['/', '/browse', '/timeline', '/game', '/scan'] as const
+const STATIC_PATHS = ['/', '/browse', '/timeline', '/game', '/scan', '/mcp'] as const
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
