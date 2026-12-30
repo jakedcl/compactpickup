@@ -16,7 +16,7 @@ import {
   type TruckSpecData,
 } from '@/lib/truckDisplay'
 import { summaryCardFacts } from '@/lib/truckSummaryFacts'
-import type { ManufacturerRecord, ManufacturerTruckRecord } from '@/lib/getContent'
+import type { ManufacturerTruckRecord } from '@/lib/getContent'
 import type { TruckModel } from '@/lib/truckModel'
 
 export type McpSearchInput = {
@@ -284,5 +284,3 @@ export function listMakersFromManufacturers(
     }))
     .sort((a, b) => a.name.localeCompare(b.name))
 }
-
-export type MakerTimelineMaker = Pick<ManufacturerRecord, 'name' | 'slug'>
