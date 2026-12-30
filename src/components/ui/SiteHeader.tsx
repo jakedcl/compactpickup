@@ -10,6 +10,8 @@ import { BottomSheet, Button, IconButton, TapeTag } from '@/components/ui/ds-ind
 import { dsCn } from '@/components/ui/ds-cn'
 import { dsFocusRing } from '@/components/ui/ds-focus'
 import { useHeaderScroll } from '@/components/ui/useHeaderScroll'
+import { useHashSegment } from '@/components/ui/useHashSegment'
+import { isPrimaryNavActive } from '@/lib/site-nav'
 
 const NAV = [
   { href: '/browse', label: 'Browse' },
@@ -54,7 +56,7 @@ export default function SiteHeader() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const scrolled = useHeaderScroll()
-  const home = pathname === '/'
+  const hashSegment = useHashSegment()
 
   if (pathname === '/game') {
     return (
@@ -78,12 +80,7 @@ export default function SiteHeader() {
   }
 
   function isActive(href: string): boolean {
-    if (href === '/#makers') return home
-    if (href === '/browse') return pathname === '/browse'
-    if (href === '/timeline') return pathname === '/timeline'
-    if (href === '/game') return pathname === '/game'
-    if (href === '/scan') return pathname.startsWith('/scan')
-    return pathname === href
+    return isPrimaryNavActive(pathname, hashSegment, href)
   }
 
   return (
@@ -109,11 +106,7 @@ export default function SiteHeader() {
               unoptimized
               className="rounded-[7px]"
             />
-            {home ? (
-              <h1 className="truncate text-base font-semibold tracking-tight">Compact Pickup</h1>
-            ) : (
-              <span className="truncate text-base font-semibold tracking-tight">Compact Pickup</span>
-            )}
+            <span className="truncate text-base font-semibold tracking-tight">Compact Pickup</span>
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
