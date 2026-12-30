@@ -131,10 +131,12 @@ function FeaturedSlideshow({
       )}
       {status === 'ready' && slides.length > 0 ? (
         <div className="mt-4 flex justify-center">
-          <Link id="make-it-a-game" href="/game" className="inline-flex">
-            <Button variant="secondary" type="button">
-              Make it a game
-            </Button>
+          <Link
+            id="make-it-a-game"
+            href="/game"
+            className={buttonClassName({ variant: 'secondary', className: 'inline-flex no-underline' })}
+          >
+            Make it a game
           </Link>
         </div>
       ) : null}
