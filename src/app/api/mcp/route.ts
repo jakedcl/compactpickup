@@ -4,7 +4,7 @@ import { checkMcpRateLimit } from '@/lib/mcp/rate-limit'
 import { registerCompactPickupMcpTools } from '@/lib/mcp/server'
 import { captureServerException } from '@/lib/sentry-report'
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 const mcpCore = createMcpHandler(
   (server) => {

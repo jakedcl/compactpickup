@@ -35,7 +35,26 @@ async function rpc(method, params) {
   return post({ jsonrpc: '2.0', method, params, id: nextId })
 }
 
+async function smokeGetNotCached() {
+  const res = await fetch(endpoint, {
+    method: 'GET',
+    headers: { Accept: 'application/json, text/event-stream' },
+  })
+  const cacheControl = res.headers.get('cache-control') ?? '(none)'
+  const vercelCache = res.headers.get('x-vercel-cache') ?? '(none)'
+  console.log(`GET /api/mcp: status=${res.status} cache-control=${cacheControl} x-vercel-cache=${vercelCache}`)
+  if (res.status === 304) {
+    throw new Error('GET returned 304 — response may be cached')
+  }
+  const publicCache = /\bmax-age=\d+/i.test(cacheControl) && !/\b(no-store|no-cache|private)\b/i.test(cacheControl)
+  if (publicCache) {
+    throw new Error(`GET cache-control looks publicly cacheable: ${cacheControl}`)
+  }
+}
+
 async function main() {
+  await smokeGetNotCached()
+
   await rpc('initialize', {
     protocolVersion: '2024-11-05',
     capabilities: {},
